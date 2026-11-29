@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
 const path=require('node:path');
-const State=require('../power-shot-state.js');
+const State=require('../js/skills/power-shot-state.js');
 const s=new State();s.gain();assert.equal(s.charges,0);assert.equal(s.activate(),false);
 s.unlocked=true;s.gain();assert.equal(s.charges,0);s.activate();
 for(let i=0;i<15;i++)s.gain();assert.equal(s.charges,10);
@@ -65,5 +65,5 @@ const bigArrow=battle();bigArrow.hp=1000;bigArrow.attack(true,20,true,false,null
 const bigBoss=battle(true);bigBoss.hp=1000;bigBoss.attack(true,20,true,false,null,true);assert.equal(bigBoss.hp,900);
 assert.equal(normal.killArrows,2);assert.equal(boss.killArrows,1);
 const forestBoss=battle();forestBoss.isTimedBoss=()=>true;forestBoss.hp=10;forestBoss.attack();assert.equal(forestBoss.killArrows,1);
-for(const name of ['power-shot.js','power-shot-fx.js','skill-dock.js'])new vm.Script(fs.readFileSync(path.join(__dirname,'..',name),'utf8'));
+for(const name of ['power-shot.js','power-shot-fx.js','skill-dock.js'])new vm.Script(fs.readFileSync(path.join(__dirname,'../js/skills',name),'utf8'));
 console.log('Power Shot: charge cap, activation, volley, insufficient mana, reload, cancel, reset, 200% damage, resistance, both kill paths and existing attack behavior passed.');

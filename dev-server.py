@@ -11,11 +11,11 @@ MAX_BODY = 1_000_000
 # Куда редакторы сохраняют данные: путь API → (файл, глобальная переменная, схема проверки, заголовок).
 # Схема — либо имя ключа, который должен быть списком (старые редакторы), либо {ключ: тип/типы} для плоских объектов.
 TARGETS = {
-    "/api/shop-catalog": ("shop-catalog.js", "SHOP_CATALOG", "tabs",
+    "/api/shop-catalog": ("js/data/shop-catalog.js", "SHOP_CATALOG", "tabs",
                           "// Каталог магазина. Этот файл перезаписывает редактор магазина (F3 или кнопка в админ-панели).\n"),
-    "/api/hero-tree": ("hero-tree-data.js", "HERO_TREE", "nodes",
+    "/api/hero-tree": ("js/data/hero-tree-data.js", "HERO_TREE", "nodes",
                        "// Древо прокачки героя. Этот файл перезаписывает редактор древа (кнопка ✎ в окне героя или F4).\n"),
-    "/api/power-strike": ("power-strike-data.js", "POWER_STRIKE",
+    "/api/power-strike": ("js/data/power-strike-data.js", "POWER_STRIKE",
                           {"durationScale": (int, float), "swordScale": (int, float), "trailColor": str, "shakeScale": (int, float)},
                           "// Настройки анимации «Мощного удара». Этот файл перезаписывает редактор анимации (F5 или кнопка в админ-панели).\n"),
 }
@@ -55,7 +55,7 @@ class GameHandler(SimpleHTTPRequestHandler):
             self.send_error(400, "Bad data")
             return
         text = header + "window." + variable + "=" + json.dumps(data, ensure_ascii=False, indent=1) + ";\n"
-        path = os.path.join(ROOT, file_name)
+        path = os.path.join(ROOT, *file_name.split("/"))
         temp = path + ".tmp"
         with open(temp, "w", encoding="utf-8") as file:
             file.write(text)

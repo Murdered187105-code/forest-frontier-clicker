@@ -180,7 +180,7 @@ def drop_bottom_crumbs(part):
 
 def set_slots(set_id):
     """Id предметов комплекта в порядке листа — берутся из item-sets.js."""
-    with open(os.path.join(ROOT, 'item-sets.js'), encoding='utf-8') as f:
+    with open(os.path.join(ROOT, 'js', 'data', 'item-sets.js'), encoding='utf-8') as f:
         text = f.read()
     match = re.search(r'\{"id":"' + re.escape(set_id) + r'","name":"[^"]*","rarity":"[^"]*","kind":"[^"]*","items":\[([^\]]*)\]', text)
     if not match:

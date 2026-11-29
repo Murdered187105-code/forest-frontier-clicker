@@ -258,7 +258,9 @@ def item_stats(set_def, slot, index):
         stats['damage'] = round(WEAPON_DAMAGE[rarity] * (1 if index == 0 else .85), 1)
         count -= 1
     keys = []
-    for key in SLOT_STATS[slot] + [set_def.get('theme', 'critChance'), 'critChance', 'goldBonus', 'maxMana', 'attackSpeed']:
+    # У оружия золото за убийство не выпадает: на его месте скорость атаки (у остальных слотов порядок прежний).
+    spare = ['critChance', 'attackSpeed', 'maxMana'] if slot == 'weapon' else ['critChance', 'goldBonus', 'maxMana', 'attackSpeed']
+    for key in SLOT_STATS[slot] + [set_def.get('theme', 'critChance')] + spare:
         if key not in keys:
             keys.append(key)
     rng = random.Random(set_def['id'] + slot + str(index))
@@ -495,7 +497,7 @@ def build():
     lines += [' ' + js(entry) + ',' for entry in sets]
     lines[-1] = lines[-1].rstrip(',')
     lines += ['];', '']
-    with open(os.path.join(ROOT, 'item-sets.js'), 'w', encoding='utf-8', newline='\n') as f:
+    with open(os.path.join(ROOT, 'js', 'data', 'item-sets.js'), 'w', encoding='utf-8', newline='\n') as f:
         f.write('\n'.join(lines))
     print(f'items: {len(items)}, sets: {len(sets)}')
 
