@@ -21,21 +21,24 @@ document.querySelector('#talentsDialog .talents-intro').textContent='Изуча�
 const modal=()=>!!document.querySelector('dialog[open]');
 const calm=()=>$('arena').classList.contains('dungeon-calm');
 const enemyStamp=()=>[zone,zoneKills,kills,window.dungeonApi?.active()?'dungeon':'forest',renderedEnemyId,maxHp].join(':');
+const T=key=>window.skillTalents?.rank(key)||0;// таланты навыка — skill-talents.js
+const comma=x=>String(x).replace('.',',');
 function update(){
+ state.manaPerArrow=2-T('shadow_mana')*.1;state.period=5000-T('shadow_gain')*250;
  button.classList.toggle('skill-unlocked',state.unlocked);button.classList.toggle('shot-armed',state.active);button.classList.toggle('skill-running',busy);button.classList.toggle('mana-insufficient',state.unlocked&&!busy&&state.charges>0&&mana<state.cost());
  button.querySelector('.shot-count').textContent=(busy?state.pending:state.charges)+'/'+(busy?10:state.capacity());button.setAttribute('aria-pressed',String(state.active));
  button.disabled=!state.unlocked||busy;
- button.querySelector('.skill-mana-cost').textContent=state.cost();
- button.title=NAME+' · '+(!state.active?'включить накопление':busy?'залп: осталось '+state.pending:'стрел: '+state.charges+'/'+state.capacity()+' · выпустить '+Math.min(10,state.charges)+' стрел за '+state.cost()+' маны');
+ button.querySelector('.skill-mana-cost').textContent=comma(state.cost());
+ button.title=NAME+' · '+(!state.active?'включить накопление':busy?'залп: осталось '+state.pending:'стрел: '+state.charges+'/'+state.capacity()+' · выпустить '+Math.min(10,state.charges)+' стрел за '+comma(state.cost())+' маны');
  button.setAttribute('aria-label',button.title);setSkillHidden(button,!state.unlocked,7);
  section.classList.toggle('skill-open',state.unlocked);updateTreePoints();
 }
 function info(anchor){
  hideItemTooltip(true);(anchor.closest('dialog[open]')||document.body).append(itemTooltip);itemTooltip.replaceChildren();itemTooltip.className='item-tooltip skill-info-tooltip';
  const title=document.createElement('h3');title.textContent=NAME;
- const text=document.createElement('p');text.textContent='Первое нажатие включает накопление. Убийство обычного монстра даёт 2 стрелы, босса — 1. Пока накопление включено, каждые 5 секунд добавляется 1 стрела (максимум '+state.capacity()+'). Повторное нажатие выпускает до 10 стрел из запаса: каждая стрела наносит 150% урона атаки и взрывается тёмной волной. Накопление продолжается после залпа. Новые стрелы остаются для следующего залпа. При снятии с панели накопление останавливается, запас сохраняется.'+(state.volleyRank?' Мощный залп: при запасе от 10 стрел одна большая стрела наносит 1500% атаки за 10 стрел и 20 маны.':'');
+ const text=document.createElement('p');text.textContent='Первое нажатие включает накопление. Убийство обычного монстра даёт 2 стрелы, босса — 1. Пока накопление включено, каждые '+comma(state.period/1000)+' с добавляется 1 стрела (максимум '+state.capacity()+'). Повторное нажатие выпускает до 10 стрел из запаса: каждая стрела наносит 150% урона атаки и взрывается тёмной волной. Накопление продолжается после залпа. Новые стрелы остаются для следующего залпа. При снятии с панели накопление останавливается, запас сохраняется.'+(state.volleyRank?' Мощный залп: при запасе от 10 стрел одна большая стрела наносит 1500% атаки за 10 стрел и 20 маны.':'');
  const hint=document.createElement('p');hint.className='skill-info-state';hint.textContent=state.unlocked?'Навык открыт · '+(window.skillDockHint?.('powerShot')||'перетащи на панель'):skillUnlockHint(INDEX);
- itemTooltip.append(title,tooltipRow('⚔','Урон каждой стрелы','150% атаки'),tooltipRow('💧','Стоимость залпа','2 маны за стрелу · сейчас '+state.cost()),tooltipRow('➶','Стрелы',state.charges+' / '+state.capacity()),text,hint);itemTooltip.hidden=false;if(itemTooltip.showPopover&&!itemTooltip.matches(':popover-open'))itemTooltip.showPopover();placeItemTooltip(anchor);
+ itemTooltip.append(title,tooltipRow('⚔','Урон каждой стрелы',Math.round(150*(1+T('shadow_power')*.1))+'% атаки'),tooltipRow('💧','Стоимость залпа',comma(Number(state.manaPerArrow.toFixed(2)))+' маны за стрелу · сейчас '+comma(state.cost())),tooltipRow('➶','Стрелы',state.charges+' / '+state.capacity()),text,hint);itemTooltip.hidden=false;if(itemTooltip.showPopover&&!itemTooltip.matches(':popover-open'))itemTooltip.showPopover();placeItemTooltip(anchor);
 }
 skillUnlockers[INDEX]=()=>unlock();
 function unlock(){if(state.unlocked||!spendSkillUnlock(INDEX))return;state.unlocked=true;state.activate();lastChargeTick=performance.now();save();saveProgress();render();update();updateTalentCategories();window.skillDockRefresh?.();}
@@ -72,7 +75,7 @@ function pump(run){
   inFlight--;checkBossTimer();
   // Врага нет (погиб, следующий ещё не появился) — стрела улетает впустую, залп не останавливается.
   const hit=!locked&&hp>0&&!modal()&&!calm();
-  if(hit){longDamageFloat=arrowCount>=10;try{rangedStrike(()=>attack(true,1.5*arrowCount*(window.skillPower?.(6)??1),true,false,null,true));}finally{longDamageFloat=false;}window.powerShotAudio?.impact();}
+  if(hit){const serial=enemySerial;longDamageFloat=arrowCount>=10;try{rangedStrike(()=>attack(true,1.5*arrowCount*(window.skillPower?.(6)??1)*(1+T('shadow_power')*.1)*(window.skillTalents?.hit('shadow_crit','shadow_boss')??1),true,false,null,true));}finally{longDamageFloat=false;}if(enemySerial!==serial&&T('shadow_return'))state.gain(5);window.powerShotAudio?.impact();}
   update();finish();return hit;
  };
  window.powerShotAudio?.flight();
@@ -82,7 +85,7 @@ function pump(run){
 }function use(){
  if(!state.unlocked||busy||modal()||!button.closest('.skill-bar'))return;
  state.activate();
- if(!state.charges){$('message').textContent='Нет стрел: убей монстра или подожди 5 секунд.';return;}
+ if(!state.charges){$('message').textContent='Нет стрел: убей монстра или подожди '+comma(state.period/1000)+' с.';return;}
  checkBossTimer();if(locked||hp<=0||calm())return;renderMana();
  const cost=state.cost();
  if(mana<cost){showManaWarning(button);return;}
@@ -96,6 +99,6 @@ $('confirmReset').addEventListener('click',()=>{backup={until:Date.now()+60000,d
 $('undoReset').addEventListener('click',()=>{if(backup&&Date.now()<backup.until){cancel();state.restore(backup.data);save();update();}backup=null;});
 $('adminUnlockAim').insertAdjacentHTML('afterend','<button id="adminUnlockPowerShot" type="button">Открыть Теневой обстрел</button>');
 $('adminUnlockPowerShot').onclick=()=>{state.unlocked=true;save();update();adminCommit(NAME+' открыт.');};
-window.powerShotApi={save,ranks:()=>({powerShotQuiver:state.quiverRank,powerShotVolley:state.volleyRank}),setRanks(ranks){if(!('powerShotQuiver' in ranks))return;state.setRank(ranks.powerShotQuiver);state.volleyRank=ranks.powerShotVolley===1?1:0;save();update();},unlocked:()=>state.unlocked,active:()=>state.active,use,onKill(boss=false){state.gain(boss?1:2);save();update();},state:()=>({...state.serialize(),busy})};
+window.powerShotApi={save,ranks:()=>({powerShotQuiver:state.quiverRank,powerShotVolley:state.volleyRank}),setRanks(ranks){if(!('powerShotQuiver' in ranks))return;state.setRank(ranks.powerShotQuiver);state.volleyRank=ranks.powerShotVolley===1?1:0;save();update();},unlocked:()=>state.unlocked,active:()=>state.active,use,onKill(boss=false){state.gain((boss?1:2)+T('shadow_kill'));save();update();},state:()=>({...state.serialize(),busy})};
 save();update();
 })();

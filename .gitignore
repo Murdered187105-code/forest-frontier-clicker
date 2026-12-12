@@ -12,3 +12,6 @@ __pycache__/
 saves/
 .vscode/
 assets/effects/*.zip
+
+# Черновики и картинки, которые делал Claude
+Claude outputs/

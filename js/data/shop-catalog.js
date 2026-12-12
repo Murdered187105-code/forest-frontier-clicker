@@ -1,12 +1,29 @@
 // Каталог магазина. Этот файл перезаписывает редактор магазина (F3 или кнопка в админ-панели).
+// Версия 2: зелья регенерации маны (за алмазы). Черновик редактора старой версии откладывается в forest-frontier-shop-draft-v1-old.
 window.SHOP_CATALOG={
- "version": 1,
+ "version": 2,
  "tabs": [
   {
    "id": "chests",
    "title": "Сундуки",
    "icon": "chest",
    "items": [
+    {
+     "id": "chest-loot",
+     "name": "Сундук с добычей",
+     "desc": "Выпадает то же, что из сундука по времени",
+     "icon": "chestLoot",
+     "price": 25,
+     "currency": "diamonds",
+     "discount": 0,
+     "stock": null,
+     "badge": "",
+     "hidden": false,
+     "effect": {
+      "type": "lootChest",
+      "amount": 0
+     }
+    },
     {
      "id": "chest-2",
      "name": "Сундук с камнями",
@@ -89,6 +106,54 @@ window.SHOP_CATALOG={
      "hidden": false,
      "effect": {
       "type": "manaPotionFull",
+      "amount": 1
+     }
+    },
+    {
+     "id": "mana-regen-potion-1",
+     "name": "Малое зелье регенерации маны",
+     "desc": "Регенерация маны +50% на 1 час",
+     "icon": "potionRegen1",
+     "price": 20,
+     "currency": "diamonds",
+     "discount": 0,
+     "stock": null,
+     "badge": "",
+     "hidden": false,
+     "effect": {
+      "type": "regenPotion50",
+      "amount": 1
+     }
+    },
+    {
+     "id": "mana-regen-potion-2",
+     "name": "Зелье регенерации маны",
+     "desc": "Регенерация маны +100% на 1 час",
+     "icon": "potionRegen2",
+     "price": 50,
+     "currency": "diamonds",
+     "discount": 0,
+     "stock": null,
+     "badge": "",
+     "hidden": false,
+     "effect": {
+      "type": "regenPotion100",
+      "amount": 1
+     }
+    },
+    {
+     "id": "mana-regen-potion-3",
+     "name": "Большое зелье регенерации маны",
+     "desc": "Регенерация маны +200% на 1 час",
+     "icon": "potionRegen3",
+     "price": 200,
+     "currency": "diamonds",
+     "discount": 0,
+     "stock": null,
+     "badge": "",
+     "hidden": false,
+     "effect": {
+      "type": "regenPotion200",
       "amount": 1
      }
     }

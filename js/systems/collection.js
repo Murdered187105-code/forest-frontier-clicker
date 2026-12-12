@@ -63,9 +63,7 @@ html body #collectionDialog .equipment-heading>button{color:var(--gold)!importan
 .collection-total span{display:inline-block;margin:2px 0 2px 8px;color:#9ff28f}
 html body #collectionDialog .collection-search{width:100%;min-height:40px;padding:0 14px 0 38px;border-radius:12px;border:1px solid #c9a35a66!important;background:#06120c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c9a35a' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") no-repeat 12px 50%/18px!important;color:#f3e7c4!important;font:inherit;font-size:14px}
 html body #collectionDialog .collection-search:focus{outline:none;box-shadow:0 0 0 2px #c9a35a55}
-.collection-filters{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
-html body #collectionDialog .collection-filters button{min-height:30px;padding:0 12px;border-radius:999px;font-family:inherit;font-size:12px;color:var(--fc,#f5d68a)!important;background:#0a1a10!important;border:1px solid color-mix(in srgb,var(--fc,#c9a35a) 55%,transparent)!important;box-shadow:none!important}
-html body #collectionDialog .collection-filters button.active{color:#1a1408!important;background:var(--fc,#e2b45a)!important;border-color:transparent!important}
+.collection-filters{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
 .collection-group{margin-top:16px}
 .collection-group h3{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--rc)}
 .collection-group h3:after{content:'';flex:1;height:1px;background:linear-gradient(90deg,color-mix(in srgb,var(--rc) 60%,transparent),transparent)}

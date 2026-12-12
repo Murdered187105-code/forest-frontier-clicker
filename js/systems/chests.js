@@ -2,14 +2,16 @@
 // покупают их в магазине, во вкладке «Сундуки».
 //  • Сундук по времени — прежний сундук: копит карточку раз в минуту (chestCards в ядре, до CHEST_MAX_CARDS).
 //  • Сундук с добычей — покупается за золото (50, +5 за каждую покупку), выпадает то же, что из сундука по времени.
-//  • Сундук с камнями — покупается за 50 душ, выпадает случайный самоцвет (gems.grantChestGems).
+//  • Сундук с камнями — покупается за 50 душ, выпадает случайный самоцвет (gems.grantChestGems); открывается карточками или лентой, как остальные.
+//  • Эпический сундук — награда квестов (chestStock.add('epic', n)): как сундук с добычей, но только эпические предметы и выше,
+//    шансы — те же веса LOOT_RARITY_WEIGHTS для редкостей выше редкой (EPIC_RARITIES): эпический 80%, легендарный 18%, божественный 2%.
 (()=>{
 const KEY='forest-frontier-chests-v1';
 // stage — последний этап (кратный STAGE_STEP), за который уже выдан сундук с добычей: после отступления повторное прохождение не даёт сундук снова.
 const STAGE_STEP=10;
 const passedMark=()=>Math.floor(Math.max(0,zone-1)/STAGE_STEP)*STAGE_STEP;
-let stock={loot:0,gem:0,stage:passedMark()};
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s)stock={loot:Math.max(0,Math.floor(s.loot)||0),gem:Math.max(0,Math.floor(s.gem)||0),stage:Number.isFinite(s.stage)?s.stage:passedMark()};}catch{}
+let stock={loot:0,gem:0,epic:0,stage:passedMark()};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)stock={loot:Math.max(0,Math.floor(s.loot)||0),gem:Math.max(0,Math.floor(s.gem)||0),epic:Math.max(0,Math.floor(s.epic)||0),stage:Number.isFinite(s.stage)?s.stage:passedMark()};}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(stock));}catch{}};
 
 // Картинки сундуков — assets/chests/*.webp; обёртка svg с прежним viewBox сохраняет размеры, заданные стилями для значков.
@@ -17,29 +19,34 @@ const CHEST_IMG=file=>`<svg viewBox="0 0 64 56" aria-hidden="true"><image href="
 SHOP_ICONS.chest=CHEST_IMG('time');
 SHOP_ICONS.chestLoot=CHEST_IMG('loot');
 SHOP_ICONS.chestGems=CHEST_IMG('gems');
+SHOP_ICONS.chestEpic=CHEST_IMG('epic');
 
 // Товары магазина: покупка кладёт сундук в запас окна «Сундуки».
-SHOP_EFFECTS.lootChest={label:'Сундук с добычей',priceStep:5,hint:()=>'Выпадает то же, что из сундука по времени',owned:()=>stock.loot,apply:()=>{stock.loot++;save();updateChest();return true;}};
+SHOP_EFFECTS.lootChest={label:'Сундук с добычей',currency:'diamonds',hint:()=>'Выпадает то же, что из сундука по времени',owned:()=>stock.loot,apply:()=>{stock.loot++;save();updateChest();return true;}};
 SHOP_EFFECTS.gemChest={label:'Сундук с камнями',currency:'souls',hint:()=>'Случайный самоцвет',owned:()=>stock.gem,apply:()=>{stock.gem++;save();updateChest();return true;}};
 
 document.head.insertAdjacentHTML('beforeend',`<style>
-#chestsDialog{width:min(640px,94vw)}
-.chests-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+#chestsDialog{width:min(820px,94vw)}
+.chests-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:12px}
+@media(max-width:760px){.chests-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .chests-grid .shop-slot .shop-slot-icon svg{width:64px;height:56px}
 .chests-grid .shop-slot small{min-height:30px}
 .chest-open-count{font-size:.85em;opacity:.8;font-weight:800}
 .chest-time-line{font-size:11.5px;font-weight:800;color:#edc77b;font-variant-numeric:tabular-nums}
-.chest-gem-won{display:inline-flex;align-items:center;gap:6px}
-.chest-gem-won svg{width:22px;height:22px}
+/* Самоцвет из сундука с камнями на карточке награды и в ленте. */
+.gem-reward-stack{display:flex;flex-wrap:wrap;align-content:center;justify-content:center;align-items:center;gap:2px}
+html body .reward-card .gem-reward-stack{--gs:92px;width:125px;height:135px;border-radius:9px;background:radial-gradient(circle at 50% 45%,#3a2f4e,#120e1a 75%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--reward-color) 45%,transparent)}
+.gem-reward-text{font-size:11px;color:#cfc6b0}
+.chest-reel-card .gem-reward-stack{--gs:calc(var(--cw,96px)*.66);width:calc(var(--cw,96px)*.8)}
+html body :is(.reward-card,.chest-reel-card) .gem-reward-stack img{width:var(--gs);height:var(--gs);object-fit:contain;background:none;border-radius:0;filter:drop-shadow(0 2px 4px #000c)}
 @media(max-width:560px){.chests-grid{grid-template-columns:1fr}}
 .chest-fly{object-fit:contain;filter:drop-shadow(0 0 8px #ffc94acc)}
 .chest-pop{color:#ffe7a8;text-shadow:0 0 10px #ffb400,0 2px 3px #000}
 .chest-pulse svg{animation:soul-pulse .45s ease-out}
 .chest-options{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 24px;margin-top:12px}
 .chest-mode{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:#b9ad8a}
-html body #chestsDialog #chestsCount button{min-width:30px;padding:4px 0}
-html body #chestsDialog .chest-mode button{width:auto;min-width:0;border-radius:999px;padding:4px 12px;font:inherit;font-size:12px;cursor:pointer;background:#0008!important;color:#e9dcb8!important;border:1px solid #c9a35a66!important;box-shadow:none!important}
-html body #chestsDialog .chest-mode button[aria-pressed="true"]{background:#5a4318!important;border-color:#edc77b!important;color:#fff!important}
+html body #chestsDialog #chestsCount button{min-width:34px;padding:6px 0}
+html body #chestsDialog .chest-mode button{min-width:0}
 #chestReelDialog{width:min(720px,94vw);max-height:96dvh;overflow:auto}
 #chestReelRows{display:grid;gap:8px;margin-top:14px}
 .reel-row{position:relative}
@@ -114,13 +121,14 @@ function render(){
  const t=card('chest','Сундук по времени','Карточка с предметом раз в минуту, до '+CHEST_MAX_CARDS+' штук',chestCards,n=>done(openTime(n)),line,true);
  timeRefs={...t,line,count:chestCards};
  card('chestLoot','Сундук с добычей','Выпадает то же, что из сундука по времени. Купить — в магазине',stock.loot,n=>done(openLoot(n)),null,true);
- card('chestGems','Сундук с камнями','Случайный самоцвет для инкрустации. Купить — в магазине',stock.gem,()=>openGem());
+ card('chestGems','Сундук с камнями','Случайный самоцвет для инкрустации. Купить — в магазине',stock.gem,n=>done(openGem(n)),null,true);
+ card('chestEpic','Эпический сундук','Только эпические, легендарные и божественные предметы. Награда за квесты',stock.epic,n=>done(openEpic(n)),null,true);
 }
 function done(result,text=''){status.classList.toggle('shop-status-error',typeof result==='string');if(typeof result==='string')status.textContent=result;else if(text)status.innerHTML=text;else status.textContent='';render();updateChest();}
 // Открывает до n сундуков за раз; если инвентарь заполнится по пути, открываются только поместившиеся.
-function takeRewards(n,left,spend){
+function takeRewards(n,left,spend,roll=rollChestReward){
  const items=[];let error='';
- for(let i=0;i<n&&left()>0;i++){const item=rollChestReward();if(typeof item==='string'){error=item;break;}spend();items.push(item);}
+ for(let i=0;i<n&&left()>0;i++){const item=roll();if(typeof item==='string'){error=item;break;}spend();items.push(item);}
  return {items,error};
 }
 // Обе функции возвращают true или текст ошибки. Награда записывается сразу; показ (карточки или лента) — уже после сохранения.
@@ -136,6 +144,25 @@ function openLoot(n=1){
  if(!items.length)return error;
  save();persistLoot();if(mode==='reel')showReel(items,'loot');else showChestReward(items);return true;
 }
+// Эпический сундук: редкость по весам LOOT_RARITY_WEIGHTS, но только из EPIC_RARITIES (что есть в пуле предметов).
+const EPIC_RARITIES=['Epic','Legendary','Divine'];
+function rollEpicItem(){
+ const pool=lootPool(),present=EPIC_RARITIES.filter(r=>pool.some(item=>item.rarity===r));if(!present.length)return null;
+ let roll=Math.random()*present.reduce((sum,r)=>sum+LOOT_RARITY_WEIGHTS[r],0),rarity=present[present.length-1];
+ for(const r of present){if((roll-=LOOT_RARITY_WEIGHTS[r])<0){rarity=r;break;}}
+ const options=pool.filter(item=>item.rarity===rarity);return {...options[Math.floor(Math.random()*options.length)]};
+}
+function rollEpicReward(){
+ if(!lootPool().some(item=>EPIC_RARITIES.includes(item.rarity)))return 'В эпическом сундуке пока нет предметов.';
+ if(inventoryItems.length>=INVENTORY_LIMIT)return 'Инвентарь заполнен. Сундук подождёт.';
+ const item=rollEpicItem();inventoryItems.push(item);return item;
+}
+function openEpic(n=1){
+ if(stock.epic<1)return 'Эпических сундуков нет.';
+ const {items,error}=takeRewards(n,()=>stock.epic,()=>stock.epic--,rollEpicReward);
+ if(!items.length)return error;
+ save();persistLoot();if(mode==='reel')showReel(items,'epic');else showChestReward(items);return true;
+}
 // Открытие лентой: на каждый сундук своя лента из REEL_N карточек, выпавший предмет стоит на месте REEL_WIN, остальные — случайная добыча
 // с теми же шансами. Ленты стартуют вместе и останавливаются по очереди сверху вниз. Каждая едет одним плавным движением, останавливается
 // со случайным сдвигом внутри карточки и затем мягко центрируется на выпавшем предмете.
@@ -145,9 +172,11 @@ const REEL_SIZES=[[96,112,152],[96,112,152],[80,94,126],[68,80,106],[68,80,106]]
 const reelMs=(count,i)=>(count>1?5200:6600)+i*600;
 const reelDialog=document.getElementById('chestReelDialog'),reelRows=document.getElementById('chestReelRows'),reelResult=document.getElementById('chestReelResult'),reelAgain=document.getElementById('chestReelAgain');
 let reelRun=0,reelAnims=[],reelRaf=0,reelKind='time';
-const reelLeft=()=>reelKind==='time'?chestCards:stock.loot;
+const reelLeft=()=>reelKind==='time'?chestCards:reelKind==='gem'?stock.gem:reelKind==='epic'?stock.epic:stock.loot;
+const REEL_TITLES={time:'Сундук по времени',loot:'Сундук с добычей',gem:'Сундук с камнями',epic:'Эпический сундук'};
 function reelCard(item){
  const el=document.createElement('div');el.className='chest-reel-card';el.style.setProperty('--rc',itemColor(item));
+ if(item.rewardView){el.append(...item.rewardView('reel'),document.createElement('i'));return el;}
  const img=document.createElement('img');img.src=item.image;img.alt='';el.append(img,document.createElement('i'));return el;
 }
 function stopReel(){reelRun++;reelAnims.forEach(a=>a.cancel());reelAnims=[];cancelAnimationFrame(reelRaf);dropFx.stop();}
@@ -241,12 +270,12 @@ const dropFx=(()=>{
 function showReel(items,kind){
  stopReel();const run=reelRun;reelKind=kind;hideItemTooltip(true);
  const count=items.length,[cw,ch,box]=REEL_SIZES[Math.min(count,REEL_SIZES.length)-1],step=cw+8,x=p=>`translate3d(${(-p*step).toFixed(2)}px,0,0)`;
- document.getElementById('chestReelTitle').textContent=(kind==='time'?'Сундук по времени':'Сундук с добычей')+(count>1?' ×'+count:'');
+ document.getElementById('chestReelTitle').textContent=REEL_TITLES[kind]+(count>1?' ×'+count:'');
  reelDialog.style.setProperty('--cw',cw+'px');reelDialog.style.setProperty('--ch',ch+'px');reelDialog.style.setProperty('--box',box+'px');
  const rows=items.map((item,i)=>{
   const boxEl=document.createElement('div'),strip=document.createElement('div'),mark=document.createElement('div');
   boxEl.className='reel-box';strip.className='reel-strip';mark.className='reel-mark';
-  const cards=Array.from({length:REEL_N},(_,k)=>reelCard(k===REEL_WIN?item:rollLootItem()||item));
+  const cards=Array.from({length:REEL_N},(_,k)=>reelCard(k===REEL_WIN?item:kind==='gem'?gemReward(rollGem()):(kind==='epic'?rollEpicItem():rollLootItem())||item));
   strip.append(...cards);strip.style.transform=x(REEL_START);boxEl.append(strip,mark);
   // rowEl — обёртка ленты: в ней лежит полотно эффекта выпадения, которое выходит за окно ленты вверх и вниз.
   const rowEl=document.createElement('div');rowEl.className='reel-row';rowEl.append(boxEl);
@@ -260,16 +289,16 @@ function showReel(items,kind){
   reelResult.replaceChildren();
   for(const {item} of rows){
    const line=document.createElement('span'),b=document.createElement('b');b.style.color=itemColor(item);
-   if(count===1){b.textContent=itemRarityLabel(item);line.append(b,' · '+item.name+(Number.isInteger(item.level)?' · уровень '+item.level:''));}
+   if(count===1){b.textContent=item.rewardView?item.rewardLabel:itemRarityLabel(item);line.append(b,' · '+item.name+(Number.isInteger(item.level)?' · уровень '+item.level:''));}
    else{b.textContent='● ';line.append(b,item.name);}
    reelResult.append(line);
   }
-  const note=document.createElement('small');note.textContent=count>1?'Предметов добавлено в инвентарь: '+count:'Предмет добавлен в инвентарь';reelResult.append(note);
+  const note=document.createElement('small');note.textContent=kind==='gem'?GEM_NOTE(count>1):count>1?'Предметов добавлено в инвентарь: '+count:'Предмет добавлен в инвентарь';reelResult.append(note);
   const left=reelLeft(),next=Math.min(openCount,left);
   reelAgain.disabled=left<1;reelAgain.textContent=left<1?'Сундуков больше нет':'Открыть ещё'+(next>1?' ×'+next:'')+' (осталось '+left+')';
  };
  let moving=count;
- const finish=r=>{r.boxEl.classList.add('done');r.win.classList.add('win');attachItemTooltip(r.win,r.item);dropFx.start(r,cw);if(!--moving)summary();};
+ const finish=r=>{r.boxEl.classList.add('done');r.win.classList.add('win');if(!r.item.rewardView)attachItemTooltip(r.win,r.item);dropFx.start(r,cw);if(!--moving)summary();};
  if(!settings.animations||matchMedia('(prefers-reduced-motion:reduce)').matches){for(const r of rows){r.strip.style.transform=x(REEL_WIN);finish(r);}return;}
  const start=()=>{
   if(run!==reelRun)return;
@@ -296,20 +325,40 @@ function showReel(items,kind){
   reelRaf=requestAnimationFrame(tick);
  };
  // Ждём первые картинки каждой ленты (не дольше 0,4 с), чтобы ленты не стартовали пустыми.
- Promise.race([Promise.all(rows.flatMap(r=>r.cards.slice(0,9)).map(c=>c.firstChild.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,400))]).then(start);
+ Promise.race([Promise.all(rows.flatMap(r=>r.cards.slice(0,9)).map(c=>c.querySelector('img').decode().catch(()=>{}))),new Promise(r=>setTimeout(r,400))]).then(start);
 }
 reelAgain.addEventListener('click',()=>{
- const result=reelKind==='time'?openTime(openCount):openLoot(openCount);done(result);
+ const result=reelKind==='time'?openTime(openCount):reelKind==='gem'?openGem(openCount):reelKind==='epic'?openEpic(openCount):openLoot(openCount);done(result);
  if(typeof result==='string'){reelResult.classList.add('reel-error');reelResult.textContent=result;}
 });
 for(const id of ['closeChestReel','chestReelClose'])document.getElementById(id).addEventListener('click',()=>reelDialog.close());
 // Закрытие только прекращает показ: предметы уже в инвентаре.
 reelDialog.addEventListener('close',()=>{stopReel();reelRows.replaceChildren();hideItemTooltip(true);});
-function openGem(){
- if(stock.gem<1||!window.gems)return;
- const won=window.gems.grantChestGems(1)[0];if(!won)return;
- stock.gem--;save();const [id]=won,g=window.gems.GEMS[id];
- done(true,`<span class="chest-gem-won">${window.gems.gemSvg(id)}Получен самоцвет: <b style="color:${g.color}">${g.name}</b></span>`);
+// Сундук с камнями открывается так же, как сундуки с добычей: карточками или лентой, до openCount штук за раз.
+// Награда сундука — карточка с одним случайным самоцветом (gems.grantChestGems(1)). Редкость карточки только для вида —
+// по цвету камня (рамка, рубашка и эффект раскрытия), шансы у всех камней равные.
+const GEM_RARITY={ruby:'Legendary',topaz:'Legendary',amethyst:'Epic',sapphire:'Rare',emerald:'Uncommon'},GEM_NOTE=many=>many?'Самоцветы добавлены в запас Ювелира':'Самоцвет добавлен в запас Ювелира';
+function gemReward(id){
+ const g=window.gems.GEMS[id],image='assets/gems/'+id+'.webp';
+ const stack=()=>{const box=document.createElement('div');box.className='gem-reward-stack';const img=document.createElement('img');img.src=image;img.alt='';box.append(img);return box;};
+ return {gem:id,name:g.name,image,rarity:GEM_RARITY[id]||'Rare',rewardLabel:'Самоцвет',rewardNote:GEM_NOTE,
+  rewardView(kind){
+   if(kind==='reel')return [stack()];
+   const label=document.createElement('span');label.className='reward-rarity';label.textContent='Самоцвет';
+   const title=document.createElement('strong');title.textContent=g.name;title.style.color=g.color;
+   const text=document.createElement('small');text.className='gem-reward-text';text.textContent=window.gems.gemText?.(id)||'';
+   return [label,stack(),title,text];
+  }};
+}
+// Случайный камень для ленты (ничего не выдаёт) — с теми же шансами, что и у сундука.
+const rollGem=()=>{const ids=Object.keys(window.gems.GEMS);return ids[Math.floor(Math.random()*ids.length)];};
+function openGem(n=1){
+ if(!window.gems)return 'Ювелир ещё не загрузился.';
+ if(stock.gem<1)return 'Сундуков с камнями нет.';
+ const rewards=[];
+ for(let i=0;i<n&&stock.gem>0;i++){const won=window.gems.grantChestGems(1)[0];if(!won)break;stock.gem--;rewards.push(gemReward(won[0]));}
+ save();if(!rewards.length)return 'Не удалось открыть сундук.';
+ if(mode==='reel')showReel(rewards,'gem');else showChestReward(rewards);return true;
 }
 // Каждые 250 мс из updateChest: в открытом окне обновляет только таймер и карточки сундука по времени, не пересобирая кнопки.
 function refresh(){
@@ -336,7 +385,9 @@ function dropChest(){
  chest.animate([{translate:`${sx-24}px ${sy-24}px`,scale:.3,opacity:0},{translate:`${sx-24}px ${sy-24+oy}px`,scale:1.25,opacity:1,offset:.35},{translate:`${sx-24}px ${sy-34+oy}px`,scale:1.1,opacity:1,offset:.5},{translate:`${tx-24}px ${ty-24}px`,scale:.65,opacity:1}],
   {duration:1100,delay:200,easing:'cubic-bezier(.5,0,.3,1)',fill:'both'}).finished.then(land,land);
 }
-document.getElementById('confirmReset')?.addEventListener('click',()=>{stock={loot:0,gem:0,stage:0};save();updateChest();});
-window.chestStock={total:()=>stock.loot+stock.gem,stock:()=>({...stock}),refresh,onStageCleared,open:()=>{status.textContent='';render();if(!dialog.open)dialog.showModal();}};
+document.getElementById('confirmReset')?.addEventListener('click',()=>{stock={loot:0,gem:0,epic:0,stage:0};save();updateChest();});
+// add(kind, n) — положить сундуки в запас (kind: 'loot', 'gem' или 'epic'); так квесты выдают награды.
+function add(kind,n=1){if(!['loot','gem','epic'].includes(kind))return false;n=Math.max(0,Math.floor(n)||0);if(!n)return false;stock[kind]+=n;save();updateChest();if(dialog.open)render();return true;}
+window.chestStock={total:()=>stock.loot+stock.gem+stock.epic,add,stock:()=>({...stock}),refresh,onStageCleared,open:()=>{status.textContent='';render();if(!dialog.open)dialog.showModal();}};
 updateChest();
 })();

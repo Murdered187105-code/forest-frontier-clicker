@@ -3,6 +3,9 @@
 // раскаляется. Через 3 секунды шар летит во врага и бьёт на 500% урона атаки × множитель кликов × skillPower(12).
 // Перезарядки нет: новый шар можно создать, когда прежний попал. Вид — вариант 1 «Классический шар»
 // (variants/fireball-variants.html): огонь, дым и искры — текстуры Kenney из fx-textures.js.
+// Предметы меняют шар через window.fireHooks (legendary-effects.js): extend() — {step,max} продление заряда за клик,
+// burn() — {share,per} сжечь долю максимума маны за клик и +per урона за каждую единицу, ricochet() — шар отскакивает
+// от врага и через BOUNCE_MS бьёт ещё раз с тем же уроном (последний удар).
 (()=>{
 const KEY='forest-frontier-fireball-v1',NAME='Огненный шар',INDEX=12,SLOT=13;
 const MANA_COST=20,BASE=5,STEP=1.05,GROW_CLICKS=10,CHARGE_MS=3000,FLY_MS=400,WAIT_MS=2500;
@@ -12,7 +15,9 @@ const ICON=`<img class="fireball-icon" src="assets/fireball-icon.webp" alt="" ar
 let saved={};try{saved=JSON.parse(localStorage.getItem(KEY))||{};}catch{}
 let unlocked=saved.unlocked===true;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({unlocked}));}catch{}};
-const power=()=>BASE*(window.skillPower?.(INDEX)??1),pct=x=>Math.round(x*100),comma=x=>String(x).replace('.',',');
+const power=()=>BASE*(1+T('fire_power')*.1)*(window.skillPower?.(INDEX)??1),pct=x=>Math.round(x*100),comma=x=>String(x).replace('.',',');
+const T=key=>window.skillTalents?.rank(key)||0;// таланты навыка — skill-talents.js
+const manaCost=()=>MANA_COST-T('fire_mana'),manaText=()=>comma(manaCost()),chargeMs=()=>CHARGE_MS+T('fire_long')*200;
 const fmtMult=m=>comma(m<100?m.toFixed(2):Math.round(m));
 
 const style=document.createElement('style');
@@ -54,7 +59,8 @@ function target(){
 }
 
 // ball: {t0, phase:'charge'|'fly', clicks, r, punch, x, y, time, acc, f0, sx, sy}; token отменяет отложенный удар.
-let ball=null,token=0,raf=0,last=0,flash=0;
+let ball=null,bounce=null,token=0,raf=0,last=0,flash=0;const BOUNCE_MS=1000;
+const fuelFactor=b=>1+(b.fuel||0)*(b.fuelPer||0);// «Подпитка пламени»
 const parts=[],rings=[],pops=[];
 function P(o){if(parts.length>420)return;parts.push(Object.assign({x:0,y:0,vx:0,vy:0,life:.6,age:0,size:24,grow:0,tex:'flame_01',color:'#ff7a18',rot:rnd(0,TAU),vr:0,add:true,grav:0,drag:0,alpha:1},o));}
 function every(b,key,rate,dt,fn){b.acc[key]=(b.acc[key]||0)+rate*dt;while(b.acc[key]>=1){b.acc[key]--;fn();}}
@@ -95,18 +101,25 @@ function frame(now){
   else{const e=easeIn(clamp((now-b.f0)/FLY_MS));b.x=b.sx+(tg.x-b.sx)*e;b.y=b.sy+(tg.y-b.sy)*e;}
   if(anim)emit(b,dt,u);
  }
+ const o=bounce;// «Солнечный рикошет»: шар отлетает назад вверх и возвращается во врага
+ if(o){
+  const k=clamp((now-o.t0)/BOUNCE_MS),px=tg.x+(tg.bx-tg.x)*.85,py=tg.y-70*u;
+  if(k<.55){const e=easeOut(k/.55);o.x=tg.x+(px-tg.x)*e;o.y=tg.y+(py-tg.y)*e;}else{const e=easeIn((k-.55)/.45);o.x=px+(tg.x-px)*e;o.y=py+(tg.y-py)*e;}
+  o.time+=dt;o.r+=((R0+(R1-R0)*clamp(o.clicks/GROW_CLICKS))*u*.85-o.r)*Math.min(1,dt*14);if(anim)emit(o,dt,u);
+ }
  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.age+=dt;if(p.age>=p.life){parts.splice(i,1);continue;}p.vy+=p.grav*dt;if(p.drag){const d=Math.exp(-p.drag*dt);p.vx*=d;p.vy*=d;}p.x+=p.vx*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt;}
  for(const list of [rings,pops])for(let i=list.length-1;i>=0;i--){list[i].age+=dt;if(list[i].age>=list[i].life)list.splice(i,1);}
  flash=Math.max(0,flash-dt*2.4);
  ctx.save();ctx.beginPath();ctx.rect(a.left,a.top,a.width,a.height);ctx.clip();
  for(const p of parts){const k=p.age/p.life,al=p.alpha*(k<.12?k/.12:1-(k-.12)/.88),s=p.size*(1+p.grow*k);if(al>0&&s>0)tex(p.tex,p.x,p.y,s,{color:p.color,alpha:al,rotation:p.rot,additive:p.add});}
  if(b)drawBall(b,b.r*(1+.2*b.punch)*(b.phase==='charge'?easeOut(clamp((now-b.t0)/250)):1));
+ if(o)drawBall(o,o.r);
  ctx.save();ctx.globalCompositeOperation='lighter';
  for(const r of rings){const k=r.age/r.life;ctx.globalAlpha=1-k;ctx.strokeStyle=r.color;ctx.lineWidth=r.width*(1-k)+.5;ctx.beginPath();ctx.arc(r.x,r.y,Math.max(1,r.r0+(r.r1-r.r0)*easeOut(k)),0,TAU);ctx.stroke();}
  ctx.restore();
  if(flash>0){const g=ctx.createRadialGradient(tg.x,tg.y,0,tg.x,tg.y,300*u);g.addColorStop(0,`rgba(255,200,120,${Math.min(.85,flash*.75)})`);g.addColorStop(1,'rgba(255,200,120,0)');ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=g;ctx.fillRect(a.left,a.top,a.width,a.height);ctx.restore();}
  if(b&&b.phase==='charge'){
-  const frac=1-clamp((now-b.t0)/CHARGE_MS),mult=STEP**b.clicks,R=b.r+13;
+  const frac=1-clamp((now-b.t0)/b.charge),mult=STEP**b.clicks*fuelFactor(b),R=b.r+13;
   ctx.save();ctx.lineCap='round';ctx.lineWidth=3;ctx.strokeStyle='rgba(255,255,255,.13)';ctx.beginPath();ctx.arc(b.x,b.y,R,0,TAU);ctx.stroke();
   if(frac>0){ctx.strokeStyle='#ff9a2a';ctx.beginPath();ctx.arc(b.x,b.y,R,-Math.PI/2,-Math.PI/2+TAU*frac);ctx.stroke();}ctx.restore();
   label('×'+fmtMult(mult),b.x,b.y-b.r-28,'800 '+Math.round(18+b.punch*4)+'px Manrope,system-ui,sans-serif','#ffe9a8');
@@ -114,18 +127,19 @@ function frame(now){
  }
  for(const p of pops){const k=p.age/p.life;label(p.text,p.x,p.y-26*easeOut(k),'800 13px Manrope,system-ui,sans-serif','#ffe9a8',k<.7?1:1-(k-.7)/.3);}
  ctx.restore();
- if(ball||parts.length||rings.length||pops.length||flash>0)raf=requestAnimationFrame(frame);else ctx.clearRect(0,0,cw,ch);
+ if(ball||bounce||parts.length||rings.length||pops.length||flash>0)raf=requestAnimationFrame(frame);else ctx.clearRect(0,0,cw,ch);
 }
 const start=()=>{if(!raf){last=performance.now();raf=requestAnimationFrame(frame);}};
 
 // Ход шара по времени. Вызывается и из кадра, и по таймеру: в скрытой вкладке кадры не идут, а шар всё равно должен попасть.
 function advance(now){
+ if(bounce&&now-bounce.t0>=BOUNCE_MS)bounceLand();
  const b=ball;if(!b)return;
  if(b.phase==='charge'){
-  const passed=now-b.t0;if(passed<CHARGE_MS)return;
+  const passed=now-b.t0;if(passed<b.charge)return;
   // Врага сейчас нет (убит, следующий ещё не вышел) — шар ждёт его до WAIT_MS, потом гаснет.
   if(!locked&&hp>0){b.phase='fly';b.f0=now;b.sx=b.x;b.sy=b.y;b.acc={};}
-  else if(passed>=CHARGE_MS+WAIT_MS){ball=null;update();}
+  else if(passed>=b.charge+WAIT_MS){ball=null;update();}
  }else if(now-b.f0>=FLY_MS)land();
 }
 setInterval(()=>advance(performance.now()),100);
@@ -133,32 +147,46 @@ function land(){
  const b=ball,run=token;ball=null;
  window.skillSfx?.play('fireBoom');
  if(settings.animations){explode(target(),clamp(b.clicks/GROW_CLICKS));start();}
- strike(b.clicks,run,performance.now()+1500);update();
+ const extra=fuelFactor(b);strike(b.clicks,run,performance.now()+1500,false,extra);
+ if(window.fireHooks?.ricochet?.())bounce={t0:performance.now(),phase:'fly',clicks:b.clicks,extra,run,r:b.r*.85,x:b.x,y:b.y,time:0,acc:{},punch:0};
+ update();
 }
-// Удар: 500% урона атаки × STEP за каждый клик × сила навыка. Если врага в этот миг нет, удар достаётся следующему (ждём до полутора секунд).
-function strike(clicks,run,until){
+function bounceLand(){
+ const o=bounce;bounce=null;if(o.run!==token)return;
+ window.skillSfx?.play('fireBoom');
+ if(settings.animations){explode(target(),clamp(o.clicks/GROW_CLICKS)*.7);start();}
+ strike(o.clicks,o.run,performance.now()+1500,false,o.extra,true);
+}
+// Удар: 500% урона атаки × STEP за каждый клик × сила навыка × extra (подпитка маной); last — удар рикошета, после него ничего нет. Если врага в этот миг нет, удар достаётся следующему (ждём до полутора секунд).
+function strike(clicks,run,until,again=false,extra=1,last=false){
  if(run!==token)return;
- if(locked||hp<=0){if(performance.now()<until)setTimeout(()=>strike(clicks,run,until),100);return;}
- const k=power()*STEP**clicks,long=longDamageFloat,through=hitThroughWindows;
- longDamageFloat=hitThroughWindows=true;try{if(!window.iceBlockApi?.absorb(k))attack(true,k);}finally{longDamageFloat=long;hitThroughWindows=through;}// во льду урон копится («Ледяная глыба»)
+ if(locked||hp<=0){if(performance.now()<until)setTimeout(()=>strike(clicks,run,until,again,extra,last),100);return;}
+ const S=window.skillTalents,serial=enemySerial,k=power()*STEP**clicks*extra*(again?.5:1)*(S?.hit(null,'fire_boss','fire_exec')??1),long=longDamageFloat,through=hitThroughWindows;
+ longDamageFloat=hitThroughWindows=true;try{if(!window.iceBlockApi?.absorb(k))magicStrike(()=>attack(true,k));}finally{longDamageFloat=long;hitThroughWindows=through;}// во льду урон копится («Ледяная глыба»)
+ if(enemySerial!==serial&&T('fire_flow'))S.mana(T('fire_flow'));
+ if(!again&&!last&&T('fire_second'))setTimeout(()=>{if(run!==token)return;window.skillSfx?.play('fireBoom');if(settings.animations){explode(target(),0);start();}strike(clicks,run,performance.now()+1500,true,extra);},500);// «Повторный взрыв»
  if(settings.animations){const m=$('monster');m.style.setProperty('--power-shake-scale',1+clamp(clicks/GROW_CLICKS)*.6);m.classList.remove('hit','power-shaken');void m.offsetWidth;m.classList.add('power-shaken');setTimeout(()=>m.classList.remove('power-shaken'),350);}
 }
 function pump(){
- const b=ball;if(!b||b.phase!=='charge'||performance.now()-b.t0>=CHARGE_MS)return;
- b.clicks++;b.punch=1;window.skillSfx?.play('fireCharge');
+ const b=ball;if(!b||b.phase!=='charge'||performance.now()-b.t0>=b.charge)return;
+ const twice=window.skillTalents?.roll('fire_double',.04);b.clicks+=twice?2:1;b.punch=1;window.skillSfx?.play('fireCharge');
  if(settings.animations){ring(b.x,b.y,b.r*.9,b.r+34,.32,'#ff9a2a',2.5);sparks(b.x,b.y,5+Math.min(8,b.clicks),'#ff9a2a',70,200);}
- pops.push({text:'×'+comma(STEP),x:b.x+rnd(-26,26),y:b.y-b.r-34,age:0,life:.7});
+ pops.push({text:'×'+comma(STEP)+(twice?' ×2':''),x:b.x+rnd(-26,26),y:b.y-b.r-34,age:0,life:.7});
+ const H=window.fireHooks,ext=H?.extend?.(),burn=H?.burn?.();
+ if(ext){const add=Math.min(ext.step,ext.max-(b.ext||0));if(add>0){b.ext=(b.ext||0)+add;b.charge+=add;}}// «Концентрация мощи»
+ if(burn){const amount=Math.min(mana,maxMana()*burn.share);if(amount>0){mana-=amount;b.fuel=(b.fuel||0)+amount;b.fuelPer=burn.per;renderMana();H.burned?.(amount);
+  pops.push({text:'−'+comma(Math.round(amount*10)/10)+' маны',x:b.x+rnd(-20,20),y:b.y+b.r+48,age:0,life:.8});}}// «Подпитка пламени»
 }
 // Пока шар висит, его накачивает нажатие в любой точке экрана (левая кнопка мыши или палец). Само нажатие при этом
 // делает своё обычное дело: удар по врагу, кнопка. Слушаем на захвате, чтобы чужой stopPropagation не съел клик.
 document.addEventListener('pointerdown',event=>{if(event.button>0||event.isPrimary===false)return;pump();},true);
-function cancel(){token++;if(!ball&&!parts.length)return;ball=null;parts.length=rings.length=pops.length=0;flash=0;update();}
+function cancel(){token++;bounce=null;if(!ball&&!parts.length)return;ball=null;parts.length=rings.length=pops.length=0;flash=0;update();}
 function use(){
  renderMana();checkBossTimer();
  if(!unlocked||ball||document.querySelector('dialog[open]'))return;
- if(mana<MANA_COST){showManaWarning(button);return;}
- spendSkillMana(MANA_COST);renderMana();saveProgress();window.skillSfx?.play('fireCast');
- const tg=target();ball={t0:performance.now(),phase:'charge',clicks:0,r:R0*tg.u,punch:0,x:tg.bx,y:tg.by,time:0,acc:{}};
+ if(mana<manaCost()){showManaWarning(button);return;}
+ spendSkillMana(manaCost());renderMana();saveProgress();window.skillSfx?.play('fireCast');
+ const tg=target();ball={t0:performance.now(),phase:'charge',charge:chargeMs(),clicks:T('fire_start'),r:R0*tg.u,punch:0,x:tg.bx,y:tg.by,time:0,acc:{}};
  if(settings.animations){ring(tg.bx,tg.by,6*tg.u,54*tg.u,.4,'#ff9a2a',3);sparks(tg.bx,tg.by,10,'#ff9a2a',60*tg.u,180*tg.u);}
  $('message').textContent=NAME+'! Кликай где угодно, пока шар не улетел: каждый клик — урон ×'+comma(STEP)+'.';
  start();update();
@@ -168,9 +196,10 @@ const originalClear=clearBattle;clearBattle=function(){originalClear();cancel();
 function update(){
  const on=!!ball;
  button.classList.toggle('skill-unlocked',unlocked);button.classList.toggle('fireball-on',on);
- button.classList.toggle('mana-insufficient',unlocked&&!on&&mana<MANA_COST);
+ button.classList.toggle('mana-insufficient',unlocked&&!on&&mana<manaCost());
+ {const l=button.querySelector('.skill-mana-cost'),v=manaText();if(l&&l.textContent!==v){l.textContent=v;l.setAttribute('aria-label','Стоимость: '+v+' маны');}}
  button.disabled=!unlocked||on;
- button.title=unlocked?NAME+' · '+pct(power())+'% урона атаки, каждый клик, пока шар висит, ×'+comma(STEP)+' · '+MANA_COST+' маны':'';
+ button.title=unlocked?NAME+' · '+pct(power())+'% урона атаки, каждый клик, пока шар висит, ×'+comma(STEP)+' · '+manaText()+' маны':'';
  button.setAttribute('aria-label',NAME+(on?' — шар создан':''));
  setSkillHidden(button,!unlocked,SLOT);
  section.classList.toggle('skill-open',unlocked);
@@ -189,9 +218,9 @@ section.onkeydown=event=>{if(event.target===section&&(event.key==='Enter'||event
 function showInfo(anchor){
  hideItemTooltip(true);(anchor.closest('dialog[open]')||document.body).append(itemTooltip);itemTooltip.replaceChildren();itemTooltip.className='item-tooltip skill-info-tooltip';
  const title=document.createElement('h3');title.textContent=NAME;
- const text=document.createElement('p');text.textContent='Справа от врага появляется огненный шар и висит '+CHARGE_MS/1000+' с. Пока он висит, каждый клик в любой точке экрана умножает его урон на '+comma(STEP)+' и увеличивает шар (наибольший размер — после '+GROW_CLICKS+' кликов, множитель не ограничен). Затем шар летит во врага.';
+ const text=document.createElement('p');text.textContent='Справа от врага появляется огненный шар и висит '+comma(chargeMs()/1000)+' с. Пока он висит, каждый клик в любой точке экрана умножает его урон на '+comma(STEP)+' и увеличивает шар (наибольший размер — после '+GROW_CLICKS+' кликов, множитель не ограничен). Затем шар летит во врага.';
  const state=document.createElement('p');state.className='skill-info-state';state.textContent=unlocked?'Навык открыт · '+(window.skillDockHint?.('fireball')||'перетащи на панель'):skillUnlockHint(INDEX);
- itemTooltip.append(title,tooltipRow('💧','Мана',String(MANA_COST)),tooltipRow('🔥','Урон',pct(power())+'% урона атаки'),tooltipRow('👆','Каждый клик','урон ×'+comma(STEP)),tooltipRow('⏱','Шар висит',CHARGE_MS/1000+' с'),text,state);
+ itemTooltip.append(title,tooltipRow('💧','Мана',manaText()),tooltipRow('🔥','Урон',pct(power())+'% урона атаки'),tooltipRow('👆','Каждый клик','урон ×'+comma(STEP)),tooltipRow('⏱','Шар висит',comma(chargeMs()/1000)+' с'),text,state);
  itemTooltip.hidden=false;if(itemTooltip.showPopover&&!itemTooltip.matches(':popover-open'))itemTooltip.showPopover();placeItemTooltip(anchor);
 }
 skillUnlockers[INDEX]=()=>unlock();

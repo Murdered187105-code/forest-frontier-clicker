@@ -11,10 +11,10 @@ let catalog,tabId=null,itemId=null,dirty=false;
 
 function normalize(data){
  const tabs=Array.isArray(data?.tabs)?data.tabs:[];
- return {version:1,tabs:tabs.map(tab=>({id:String(tab.id||uid('tab')),title:String(tab.title??'Новая вкладка'),icon:String(tab.icon??'star'),
+ return {version:Math.max(1,Math.round(Number(data?.version))||1),tabs:tabs.map(tab=>({id:String(tab.id||uid('tab')),title:String(tab.title??'Новая вкладка'),icon:String(tab.icon??'star'),
   items:(Array.isArray(tab.items)?tab.items:[]).map(item=>({id:String(item.id||uid('item')),name:String(item.name??'Новый товар'),desc:String(item.desc??''),icon:String(item.icon??tab.icon??'star'),
    price:item.price===''||item.price==null?null:Math.max(0,Number(item.price)||0),discount:Math.min(95,Math.max(0,Math.round(Number(item.discount)||0))),
-   stock:item.stock===''||item.stock==null?null:Math.max(0,Math.round(Number(item.stock)||0)),badge:String(item.badge??''),hidden:item.hidden===true,...(item.currency==='souls'?{currency:'souls'}:{}),
+   stock:item.stock===''||item.stock==null?null:Math.max(0,Math.round(Number(item.stock)||0)),badge:String(item.badge??''),hidden:item.hidden===true,...(item.currency==='souls'||item.currency==='diamonds'?{currency:item.currency}:{}),
    effect:{type:api.effects[item.effect?.type]?item.effect.type:'none',amount:Math.max(0,Number(item.effect?.amount)||0),...(item.effect?.itemId?{itemId:String(item.effect.itemId)}:{})}}))}))};
 }
 // Стартовая цена товара из предмета игры — по редкости, потом её можно поменять.

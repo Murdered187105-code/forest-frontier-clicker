@@ -42,11 +42,8 @@ style.textContent=`
 .talent-skill-icon .spin-tree-img,.detail-root .spin-tree-img{width:100%;height:100%;border-radius:50%;object-fit:cover;pointer-events:none}
 #talentTreeDialog .spin-mode{display:flex;flex-direction:column;align-items:center;gap:6px;margin:12px 0 4px;text-align:center}
 #talentTreeDialog .spin-mode-label{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#b9ad8a}
-#talentTreeDialog .spin-mode-buttons{display:flex;gap:0}
-#talentTreeDialog .spin-mode-buttons button{min-width:118px;padding:6px 12px;font:700 13px Manrope,Segoe UI,sans-serif;cursor:pointer}
-#talentTreeDialog .spin-mode-buttons button:first-child{border-radius:6px 0 0 6px!important}
-#talentTreeDialog .spin-mode-buttons button:last-child{border-radius:0 6px 6px 0!important}
-#talentTreeDialog .spin-mode-buttons button[aria-pressed=true]{background:linear-gradient(#e9c56b,#b98a32)!important;color:#2a1b00!important;border-color:#f3d891!important}
+#talentTreeDialog .spin-mode-buttons{display:flex;gap:8px}
+#talentTreeDialog .spin-mode-buttons button{min-width:118px}
 #talentTreeDialog .spin-mode small{max-width:300px;color:#b9ad8a;font-size:12px;line-height:1.35}
 `;
 document.head.append(style);
@@ -65,6 +62,9 @@ const art=new Image();art.src=SWORD;
 let on=false,show=0,grabbed=false,everGrabbed=false,touching=false,running=false,last=0,tickTimer=0,saveTimer=0,manaUiTimer=0,time=0;
 let angle=-Math.PI/2,vel=0,target=angle,mouseAngle=0,mouse={x:-1e4,y:-1e4},pivot=null,enemy=null,enemyId='',trail=[],sparks=[];
 
+// Особый вид меча от предмета (например, «Световой разрез» Меча рассвета): window.swordSpinSkin() возвращает объект или null.
+// draw(ctx,x,y,angle,length,opts) рисует меч сам, trail() — цвет шлейфа 'r,g,b', trailBoost() — множитель яркости шлейфа, onHit(x,y,killed) — удар по врагу.
+const skin=()=>window.swordSpinSkin?.()||null;
 const quietFx=()=>!settings.animations||matchMedia('(prefers-reduced-motion: reduce)').matches;
 const modalOpen=()=>!!document.querySelector('dialog[open]');
 // Автоматический режим не останавливается из-за открытых окон; ручной (меч мышью) ждёт, пока окно закроют.
@@ -121,17 +121,21 @@ function drawTrail(){
  for(let i=1;i<trail.length;i++){
   const a=trail[i-1],b=trail[i],diff=wrap(b.a-a.a);if(Math.abs(diff)<.004)continue;
   const fade=1-(time-b.t)/.28,alpha=fade*fade*Math.min(.3,b.speed*.03)*show;
-  ctx.fillStyle=`rgba(255,214,140,${alpha})`;ctx.beginPath();ctx.arc(pivot.x,pivot.y,pivot.length,a.a,a.a+diff,diff<0);ctx.arc(pivot.x,pivot.y,pivot.length*.35,a.a+diff,a.a,diff>=0);ctx.closePath();ctx.fill();
+  const look=skin();ctx.fillStyle=`rgba(${look?.trail?.()??'255,214,140'},${Math.min(1,alpha*(look?.trailBoost?.()??1))})`;ctx.beginPath();ctx.arc(pivot.x,pivot.y,pivot.length,a.a,a.a+diff,diff<0);ctx.arc(pivot.x,pivot.y,pivot.length*.35,a.a+diff,a.a,diff>=0);ctx.closePath();ctx.fill();
  }
  ctx.restore();
 }
 function drawSword(){
- if(!art.complete||!art.naturalWidth)return;
- const scale=.5+.5*show,height=pivot.length/ART_PIVOT,width=height*ART_RATIO;
- ctx.save();ctx.translate(pivot.x,pivot.y);ctx.rotate(angle+Math.PI/2);ctx.scale(scale,scale);ctx.globalAlpha=show;
- ctx.shadowColor='#ffd27a';ctx.shadowBlur=grabbed?24:12;
- ctx.drawImage(art,-width/2,-pivot.length,width,height);
- ctx.restore();
+ const look=skin(),scale=.5+.5*show;
+ if(look)look.draw(ctx,pivot.x,pivot.y,angle,pivot.length,{alpha:show,scale,grabbed});
+ else{
+  if(!art.complete||!art.naturalWidth)return;
+  const height=pivot.length/ART_PIVOT,width=height*ART_RATIO;
+  ctx.save();ctx.translate(pivot.x,pivot.y);ctx.rotate(angle+Math.PI/2);ctx.scale(scale,scale);ctx.globalAlpha=show;
+  ctx.shadowColor='#ffd27a';ctx.shadowBlur=grabbed?24:12;
+  ctx.drawImage(art,-width/2,-pivot.length,width,height);
+  ctx.restore();
+ }
  if(on&&show>=1&&!grabbed&&!auto){
   const pulse=.5+.5*Math.sin(time*4),hover=overHilt();
   ctx.save();ctx.strokeStyle=`rgba(255,233,168,${hover?.95:.3+pulse*.45})`;ctx.lineWidth=2;ctx.setLineDash([6,5]);ctx.lineDashOffset=-time*18;ctx.beginPath();ctx.arc(pivot.x,pivot.y,GRAB_RADIUS-4+(hover?3:pulse*3),0,TAU);ctx.stroke();ctx.setLineDash([]);
@@ -155,6 +159,7 @@ function drawEchoes(){
   if(!e.hit&&age>=ECHO_LEAD){e.hit=true;burst(e.x,e.y,14,'168,120,255',220);}
   ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=`rgba(168,120,255,${alpha*.28})`;
   ctx.beginPath();ctx.arc(e.px,e.py,e.length,from,a,back);ctx.arc(e.px,e.py,e.length*.35,a,from,!back);ctx.closePath();ctx.fill();ctx.restore();
+  const look=skin();if(look){look.draw(ctx,e.px,e.py,a,e.length,{alpha,ghost:true});continue;}
   if(!sprite)continue;
   const height=e.length/ART_PIVOT,width=height*ART_RATIO;
   ctx.save();ctx.translate(e.px,e.py);ctx.rotate(a+Math.PI/2);ctx.globalAlpha=alpha;ctx.shadowColor='#a878ff';ctx.shadowBlur=20;ctx.drawImage(sprite,-width/2,-e.length,width,height);ctx.restore();
@@ -178,7 +183,7 @@ function checkBlade(speed){
  if(inside&&!touching){
   touching=true;
   if(speed>=MIN_HIT_SPEED&&!locked&&hp>0){
-   spinStrike();
+   const serial=enemySerial;spinStrike();skin()?.onHit?.(inside.x,inside.y,enemySerial!==serial);
    const copy={angle,dir:Math.sign(vel)||1,speed,x:inside.x,y:inside.y,px:pivot.x,py:pivot.y,length:pivot.length,hit:false};
    window.phantomApi?.echo(()=>{copy.t=time;echoes.push(copy);start();},ECHO_LEAD*1000);
    if(!quietFx()){burst(inside.x,inside.y,16,'255,214,140',300);burst(inside.x,inside.y,6,'255,255,255',200);}

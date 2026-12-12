@@ -88,7 +88,9 @@ function echo(fx,lead=0){
   if(!quietFx())$('monster').animate([{filter:'brightness(1.3) drop-shadow(0 0 16px #a878ff)'},{filter:'brightness(1) drop-shadow(0 0 0 #a878ff00)'}],{duration:240,easing:'ease-out'});
   const S=window.skillTalents,dealt=Number((amount*(S?.roll('phantom_crit',.04)?2:1)*(S?.boss('phantom_boss',.2)??1)).toFixed(2));
   window.skillSfx?.play('phantomHit');
-  attack(true,null,true,false,dealt);if(S?.roll('phantom_twin',.03)&&sameEnemy())attack(true,null,true,false,dealt);
+  // Копия повторяет уже усиленный урон, поэтому множитель входящего урона (window.incomingDamageFactor) к ней не применяется.
+  window.phantomEchoStrike=true;
+  try{attack(true,null,true,false,dealt);if(S?.roll('phantom_twin',.03)&&sameEnemy())attack(true,null,true,false,dealt);}finally{window.phantomEchoStrike=false;}
  });
 }
 function cancelEchoes(){pending.forEach(clearTimeout);pending.clear();}

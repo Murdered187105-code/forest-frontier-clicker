@@ -24,7 +24,8 @@ const GEMS={
 const GEM_IDS=Object.keys(GEMS);
 const statLabel=key=>{if(key==='manaRegenPercent')return ['Восстановление маны','%'];const spec=ITEM_STAT_SPECS.find(s=>s[0]===key)||[key,key,''];return [spec[1],spec[2]];};
 const gemScales=id=>!GEMS[id].fixed&&(STAT_GROWTH[GEMS[id].stat]??.1)>0;
-function gemValue(id,item){const g=GEMS[id];return g.fixed?g.value:roundRolled(g.stat,g.value*statGrowth(g.stat,wornItemLevel(item)));}// в подземелье уровень предмета считается первым
+// В подземелье уровень предмета считается первым; у предмета для подземелий камни усиливает 1-я звезда «Эффективность самоцветов».
+function gemValue(id,item){const g=GEMS[id],value=g.fixed?g.value:roundRolled(g.stat,g.value*statGrowth(g.stat,wornItemLevel(item)));return Number((value*(item?.dungeonType?window.starBonuses?.gems(item)??1:1)).toFixed(2));}
 // С предметом — бонус в этом предмете; без предмета — начальный бонус и пометка о росте.
 function gemText(id,item){const [label,suffix]=statLabel(GEMS[id].stat);return `${label} +${formatStat(gemValue(id,item))}${suffix}`+(!item&&gemScales(id)?' · растёт с уровнем предмета':'');}
 
@@ -231,11 +232,11 @@ function renderGrid(box){
  const items=allItems().filter(item=>item.sockets?.length).sort((a,b)=>RANKS.indexOf(b.rarity)-RANKS.indexOf(a.rarity)||isWorn(b)-isWorn(a));
  if(!items.length){const p=document.createElement('p');p.className='anvil-grid-empty';p.textContent='Нет предметов с гнёздами. Гнёзда бывают у редких предметов и выше.';box.append(p);return;}
  for(const item of items){
-  const cell=document.createElement('div');cell.className='anvil-item'+(item===pickedItem?' selected':'');cell.style.setProperty('--rc',rarityFlashColors[item.rarity]);
-  cell.setAttribute('role','button');cell.tabIndex=0;cell.setAttribute('aria-pressed',String(item===pickedItem));cell.setAttribute('aria-label',item.name+' · '+rarityLabel(item.rarity)+(isWorn(item)?' · надет':''));
+  const cell=document.createElement('div');cell.className='anvil-item'+(item===pickedItem?' selected':'');cell.style.setProperty('--rc',itemColor(item));
+  cell.setAttribute('role','button');cell.tabIndex=0;cell.setAttribute('aria-pressed',String(item===pickedItem));cell.setAttribute('aria-label',item.name+' · '+itemRarityLabel(item)+(isWorn(item)?' · надет':''));
   const img=document.createElement('img');img.src=item.image;img.alt='';
   const name=document.createElement('strong');name.textContent=item.name;
-  const rarity=document.createElement('small');rarity.textContent=rarityLabel(item.rarity);
+  const rarity=document.createElement('small');rarity.textContent=itemRarityLabel(item);
   cell.append(img,name,rarity);addLevelPlate(cell,item);
   if(isWorn(item)){const worn=document.createElement('span');worn.className='jewel-worn';worn.textContent='надет';cell.append(worn);}
   attachItemTooltip(cell,item);
@@ -274,5 +275,5 @@ document.getElementById('undoReset')?.addEventListener('click',()=>{
  const saved=resetBackup?.gems;if(!saved||Date.now()>resetBackup.expiresAt)return;
  stock=Object.fromEntries(GEM_IDS.map(id=>[id,Math.max(0,Math.floor(saved[id])||0)]));saveStock();if(panel&&!panel.hidden)renderJeweler();
 },{capture:true});
-window.gems={GEMS,SOCKET_LIMIT,CHEST_GEMS,stock:()=>({...stock}),addStock(id,n=1){if(GEMS[id]&&n>0){stock[id]+=n;saveStock();}},/* вернуть камень в запас (снятые гнёзда от звёзд) */rollSockets,grantChestGems,renderJeweler,resetJeweler,gemSvg};
+window.gems={GEMS,SOCKET_LIMIT,CHEST_GEMS,stock:()=>({...stock}),addStock(id,n=1){if(GEMS[id]&&n>0){stock[id]+=n;saveStock();}},/* вернуть камень в запас (снятые гнёзда от звёзд) */rollSockets,grantChestGems,renderJeweler,resetJeweler,gemSvg,gemText};
 })();

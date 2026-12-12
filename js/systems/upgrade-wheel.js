@@ -72,20 +72,16 @@ html body #upgradeDialog .equipment-heading>button{color:#cfe0ff!important;backg
 .upg-flash{position:absolute;inset:0;border-radius:50%;pointer-events:none;z-index:3;opacity:0;background:radial-gradient(circle,#fff,#fff8 40%,transparent 70%)}
 .upg-burst{position:absolute;left:50%;top:50%;width:30%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;pointer-events:none;z-index:3}
 .upg-targets{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:12px 0 8px;min-height:30px}
-html body #upgradeDialog .upg-target{border-radius:999px;padding:5px 11px;font:inherit;font-size:12px;cursor:pointer;background:#0008!important;color:var(--rc)!important;border:1px solid color-mix(in srgb,var(--rc) 50%,transparent)!important;box-shadow:none!important}
+html body #upgradeDialog .upg-target{--fc:var(--rc)}
 html body #upgradeDialog .upg-target b{margin-left:5px;color:#fff}
-html body #upgradeDialog .upg-target[aria-pressed=true]{background:color-mix(in srgb,var(--rc) 25%,#000a)!important;border-color:var(--rc)!important;box-shadow:0 0 10px color-mix(in srgb,var(--rc) 40%,transparent)!important}
-html body #upgradeDialog .upg-target:disabled{opacity:.4;cursor:default}
 .upg-hint{font-size:12px;color:#9cb4d8}
 .upg-kinds{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin:12px 0 0;font-size:12px;color:#9cb4d8}
-html body #upgradeDialog .upg-kind{width:auto;min-width:0;border-radius:999px;padding:5px 11px;font:inherit;font-size:12px;cursor:pointer;background:#0008!important;color:#cfe0ff!important;border:1px solid #7fa6e055!important;box-shadow:none}
+html body #upgradeDialog .upg-kind{min-width:0}
 html body #upgradeDialog .upg-kind small{margin-left:5px;font-size:11px;color:#ff9a8a}
-html body #upgradeDialog .upg-kind[aria-pressed=true]{background:#22407a!important;border-color:#9cc8ff!important;color:#fff!important}
 html body #upgradeDialog .upg-kind:disabled{opacity:.4;cursor:default}
 .upg-actions{display:flex;flex-direction:column;align-items:center;gap:6px}
 .upg-speed{display:flex;align-items:center;gap:6px;font-size:12px;color:#9cb4d8}
-html body #upgradeDialog .upg-speed button{width:auto;min-width:0;border-radius:999px;padding:4px 11px;font:inherit;font-size:12px;cursor:pointer;background:#0008!important;color:#cfe0ff!important;border:1px solid #7fa6e055!important;box-shadow:none!important}
-html body #upgradeDialog .upg-speed button[aria-pressed="true"]{background:#22407a!important;border-color:#9cc8ff!important;color:#fff!important}
+html body #upgradeDialog .upg-speed button{min-width:0}
 html body #upgradeDialog .upg-go{min-width:200px;border-radius:10px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer;border:0!important;color:#fff!important;background:linear-gradient(#4d7dc8,#22407a)!important;box-shadow:0 0 14px #9cc8ff55!important}
 html body #upgradeDialog .upg-go:disabled{opacity:.45;cursor:default}
 .upg-result{min-height:20px;font-size:13px;text-align:center;color:#cfe0ff}
@@ -174,12 +170,12 @@ function defaultTarget(item){for(let r=rank(item.rarity)+1;r<=rank(TOP_TARGET);r
 function renderSlot(){
  slot.classList.toggle('filled',!!current);slot.replaceChildren();
  if(!current){const t=document.createElement('small');t.textContent='Выбери предмет из инвентаря';slot.append(t);slot.removeAttribute('aria-label');return;}
- slot.style.setProperty('--rc',color(current.rarity));
+ slot.style.setProperty('--rc',itemColor(current));
  // Сложенные предметы лежат веером за первым, сверху — счётчик.
  stack.slice(1,4).reverse().forEach((item,i,list)=>{const g=document.createElement('img');g.src=item.image;g.alt='';g.className='upg-under';g.style.setProperty('--i',list.length-i);slot.append(g);});
  const img=document.createElement('img');img.src=current.image;img.alt='';slot.append(img);
  if(stack.length>1){const n=document.createElement('span');n.className='upg-count';n.textContent='×'+stack.length;slot.append(n);}
- slot.setAttribute('aria-label',(stack.length>1?`${stack.length} предмета, `:'')+current.name+' · '+rarityLabel(current.rarity)+' — убрать последний');
+ slot.setAttribute('aria-label',(stack.length>1?`${stack.length} предмета, `:'')+current.name+' · '+itemRarityLabel(current)+' — убрать последний');
 }
 function renderStackInfo(){
  if(!current){stackInfo.textContent=`Можно сложить до ${STACK_MAX} предметов одной редкости: каждый следующий повышает шанс.`;return;}
@@ -224,9 +220,9 @@ function renderGrid(){
  for(const {item} of items){
   const chosen=stack.includes(item),ok=canPick(item);
   const cell=document.createElement('div');
-  cell.className='upg-item'+(chosen?' selected':'')+(ok?'':' locked');cell.style.setProperty('--rc',color(item.rarity));
+  cell.className='upg-item'+(chosen?' selected':'')+(ok?'':' locked');cell.style.setProperty('--rc',itemColor(item));
   cell.setAttribute('role','button');cell.tabIndex=ok?0:-1;cell.setAttribute('aria-pressed',String(chosen));
-  cell.setAttribute('aria-label',item.name+' · '+rarityLabel(item.rarity)+(item.rarity==='Divine'?' — выше божественного улучшать некуда':''));
+  cell.setAttribute('aria-label',item.name+' · '+itemRarityLabel(item)+(item.rarity==='Divine'?' — выше божественного улучшать некуда':''));
   const img=document.createElement('img');img.src=item.image;img.alt='';
   const name=document.createElement('strong');name.textContent=item.name;
   cell.append(img,name);addLevelPlate(cell,item);attachItemTooltip(cell,item);

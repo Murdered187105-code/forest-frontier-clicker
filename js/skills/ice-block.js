@@ -10,18 +10,20 @@
 const KEY='forest-frontier-ice-block-v1',NAME='Ледяная глыба',INDEX=16,SLOT=17;
 const MANA_COST=20,DURATION=40000,MAX_HITS=10,BOSS_MARGIN=2000,MULT=2,FREEZE_MS=900;
 const ICE='#bfe8ff',SHARD='rgba(225,244,255,.85)';
-const ICON=`<svg class="ice-block-icon" viewBox="0 0 48 48" aria-hidden="true"><defs><radialGradient id="iceBlockBg" cx=".5" cy=".4" r=".72"><stop offset="0" stop-color="#1c3f5c"/><stop offset="1" stop-color="#06121c"/></radialGradient><linearGradient id="iceBlockGem" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eefaff"/><stop offset="1" stop-color="#5fb4f0"/></linearGradient></defs><circle cx="24" cy="24" r="23" fill="url(#iceBlockBg)"/><path d="M13 35 10 22l8-12 12-3 9 9-1 14-7 7z" fill="url(#iceBlockGem)" stroke="#eaf8ff" stroke-width="1.4" stroke-linejoin="round"/><path d="M22 21 10 22M22 21l-4-11M22 21l8-14M22 21l17-5M22 21l16 9M22 21l9 16M22 21l-9 14" stroke="#ffffff" stroke-width=".8" opacity=".7" fill="none"/></svg>`;
+const ICON=`<img class="ice-block-icon" src="assets/ice-block-icon.webp" alt="" aria-hidden="true" draggable="false">`;
 
 let saved={};try{saved=JSON.parse(localStorage.getItem(KEY))||{};}catch{}
 let unlocked=saved.unlocked===true;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({unlocked}));}catch{}};
 const secs=ms=>String(Math.round(ms/100)/10).replace('.',',');
 // Во сколько раз взрыв умножает накопленный урон: MULT × сила навыка (прокачка за золото, очки талантов, звёзды предметов).
-const mult=()=>MULT*(window.skillPower?.(INDEX)??1),xMult=()=>String(Math.round(mult()*100)/100).replace('.',',');
+const T=key=>window.skillTalents?.rank(key)||0;// таланты навыка — skill-talents.js
+const manaCost=()=>MANA_COST-T('ice_mana'),manaText=()=>String(manaCost()),duration=()=>DURATION+T('ice_long')*2000,maxHits=()=>MAX_HITS+T('ice_hits');
+const mult=()=>MULT*(1+T('ice_power')*.1)*(window.skillTalents?.boss('ice_boss',.2)??1)*(window.skillPower?.(INDEX)??1),xMult=()=>String(Math.round(mult()*100)/100).replace('.',',');
 
 const style=document.createElement('style');
 style.textContent=`
-.ice-block-icon{display:block;width:100%;height:100%}
+.ice-block-icon{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}
 #iceBlockSkill .ice-block-icon{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);pointer-events:none}
 #iceBlockSkill:not(.skill-unlocked) .ice-block-icon{opacity:.4;filter:grayscale(.6)}
 #iceBlockSkill.ice-on .ice-block-icon{opacity:.4}
@@ -37,13 +39,26 @@ style.textContent=`
 #iceBlockBack,#iceBlockFront{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
 #iceBlockFront{z-index:1}
 /* Участок полоски здоровья, который снесёт взрыв льда */
-#hpBar .ice-pending{position:absolute;top:0;bottom:0;z-index:1;pointer-events:none;border-left:2px solid #fff;background:repeating-linear-gradient(115deg,#9fdcffe6 0 7px,#e6f7ffe6 7px 11px);background-size:200% 100%;animation:ice-pending 1.2s linear infinite;box-shadow:0 0 8px #8fd8ff}
-@keyframes ice-pending{to{background-position:-44px 0}}
+/* Вид «Трещины» (вариант 3 из variants/ice-bar-variants.html): светлый лёд со скруглением как у заливки (#fill — радиус берёт
+   showPending), трещины проступают и лёд разгорается по мере накопления ударов (--charge = hits / maxHits), удар — вспышка .hit. */
+/* z-index 1: над заливкой #fill (тоже 1, но лёд позже в разметке), под цифрой здоровья .hp-value (2). */
+#hpBar .ice-pending{position:absolute;top:0;bottom:0;z-index:1;pointer-events:none;overflow:hidden;border-radius:7px 14px 14px 7px;background:linear-gradient(180deg,#e6f8ff 0%,#a8defa 25%,#6cbaea 70%,#4a9fd8 100%);box-shadow:inset 0 0 0 1px #ffffffaa,0 0 10px #7fd0ff88}
+#hpBar .ice-pending::before,#hpBar .ice-pending::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none}
+#hpBar .ice-pending::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='26' viewBox='0 0 90 26'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 9L12 13 20 6 31 11 38 3M20 6 24 0M31 11 34 22 46 18 55 24M46 18 52 8 63 11 70 2M63 11 68 20 80 16 90 19M80 16 84 6'/%3E%3C/g%3E%3C/svg%3E") 0 0/90px 100% repeat-x;opacity:calc(.25 + var(--charge,0)*.75);filter:drop-shadow(0 0 2px #e8f8ff) drop-shadow(0 0 4px #7fd0ff)}
+#hpBar .ice-pending::after{background:radial-gradient(ellipse at 50% 50%,#ffffff66,transparent 70%);opacity:calc(var(--charge,0)*.9);animation:ice-pending 1s ease-in-out infinite alternate}
+@keyframes ice-pending{to{opacity:calc(var(--charge,0)*.35)}}
+#hpBar .ice-pending.hit{animation:ice-pending-hit .3s ease-out}
+@keyframes ice-pending-hit{40%{filter:brightness(1.6)}}
 .float.ice-float{color:#bfe8ff!important;font-size:40px!important;text-shadow:0 1px 3px #000,0 0 10px #2aa8ff!important}
 .float.ice-absorb{color:#bfe8ff!important;font-size:20px!important;opacity:.95}
 .talent-skill-icon .ice-block-icon,.detail-root .ice-block-icon{width:100%;height:100%;pointer-events:none}
 #talentTreeContent .detail-root>.ice-block-icon{flex:none;margin:0}
-@media (prefers-reduced-motion:reduce){#hpBar .ice-pending{animation:none}}
+/* В подземелье: лёд на полосе брони (.ice-armor — над бронёй .dg-armor, z 3, под её числами .dg-armor-value, z 5). Если взрыв
+   снесёт всю броню, она заранее скрывается (#hpBar.ice-armor-gone): видна полоска здоровья, её число и лёд на здоровье. */
+#hpBar .ice-pending.ice-armor{z-index:4}
+#hpBar.ice-armor-gone .dg-armor,#hpBar.ice-armor-gone .dg-armor-value{opacity:0;transition:opacity .2s}
+#hpBar.dg-armored.ice-armor-gone #health{visibility:visible}
+@media (prefers-reduced-motion:reduce){#hpBar .ice-pending,#hpBar .ice-pending::after{animation:none}}
 `;
 document.head.append(style);
 
@@ -58,6 +73,9 @@ const back=document.createElement('canvas');back.id='iceBlockBack';back.setAttri
 const front=document.createElement('canvas');front.id='iceBlockFront';front.setAttribute('aria-hidden','true');arena.append(front);
 const bg=back.getContext('2d'),fg=front.getContext('2d'),layer=document.createElement('canvas'),lg=layer.getContext('2d');
 const pending=document.createElement('div');pending.className='ice-pending';pending.hidden=true;$('hpBar').append(pending);
+// Лёд на полосе брони босса подземелья (dungeonApi.armorLeft): та часть брони, которую снесёт взрыв.
+const armorPending=document.createElement('div');armorPending.className='ice-pending ice-armor';armorPending.hidden=true;$('hpBar').append(armorPending);
+function hidePending(){pending.hidden=true;armorPending.hidden=true;$('hpBar').classList.remove('ice-armor-gone');}
 const TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lerp=(a,b,k)=>a+(b-a)*k,easeOut=k=>1-(1-k)**3,pick=a=>a[Math.floor(Math.random()*a.length)];
 const PUFF=['whitePuff00','whitePuff05','whitePuff10'],SP=['spark_01','spark_04'];
 const preload=()=>window.fxTextures?.preload(...PUFF,...SP);
@@ -141,7 +159,7 @@ function burst(e,n,power){
 // Анимация врага встаёт: CSS-анимации — правилом .ice-frozen, анимации из кода (боссы из частей) — паузой здесь.
 function holdAnimations(){for(const a of monster.getAnimations({subtree:true})){const node=a.effect?.target;if(a.playState==='running'&&node&&node!==monster&&!node.closest?.('.slash-effect,.float,.dg-armor-pulse')){a.pause();paused.add(a);}}}
 // Значок в ряду дебафов: число — сколько ударов магией лёд ещё выдержит, затемнение — сколько он ещё продержится.
-const showDebuff=()=>window.debuffs?.set('frozen',on?MAX_HITS-hits:0,until,DURATION);
+const showDebuff=()=>window.debuffs?.set('frozen',on?maxHits()-hits:0,until,duration());
 // Враг застывает в позе получения урона. У обычных врагов это картинка «-hurt» (её на миг ставит showMonsterHurt в ядре) —
 // здесь она держится всё время льда. У боссов из частей (boss-puppets.js) это анимация удара: она запускается и через
 // POSE_MS останавливается на середине вместе со всеми остальными анимациями.
@@ -155,12 +173,24 @@ function hurtPose(){
 const keepPose=()=>{if(pose&&pose.image.isConnected&&pose.image.getAttribute('href')!==pose.hurt)pose.image.setAttribute('href',pose.hurt);};
 // Пока враг во льду, он не дёргается от ударов: его поза уже задана.
 const baseHurt=showMonsterHurt;showMonsterHurt=function(){if(on)return;return baseHurt.apply(this,arguments);};
-function thaw(){window.debuffs?.set('frozen',0);monster.classList.remove('ice-frozen');if(pose?.image.isConnected)pose.image.setAttribute('href',pose.normal);pose=null;for(const a of paused){try{a.play();}catch{}}paused.clear();pending.hidden=true;}
+function thaw(){window.debuffs?.set('frozen',0);monster.classList.remove('ice-frozen');if(pose?.image.isConnected)pose.image.setAttribute('href',pose.normal);pose=null;for(const a of paused){try{a.play();}catch{}}paused.clear();hidePending();}
 function showPending(){
- if(!on||!(stored>0)||!(maxHp>0)){pending.hidden=true;return;}
+ if(!on||!(stored>0)||!(maxHp>0)){hidePending();return;}
+ // Броня: взрыв бьёт по ней с коэффициентом rate. Снесёт часть — лёд на полосе брони; снесёт всю — броня заранее скрыта.
+ const armor=window.dungeonApi?.armorLeft?.(),bar=$('hpBar'),charge=clamp(hits/maxHits()).toFixed(2);
+ const armorHit=armor?stored*mult()*armor.rate:0,armorGone=!!armor&&armorHit>=armor.armor;
+ bar.classList.toggle('ice-armor-gone',armorGone);
+ const armorEl=bar.querySelector('.dg-armor');
+ if(armor&&!armorGone&&armor.max>0&&armorEl){
+  const broken=Math.min(armor.armor,armorHit);
+  armorPending.hidden=false;armorPending.style.left=clamp((armor.armor-broken)/armor.max)*100+'%';armorPending.style.width=clamp(broken/armor.max)*100+'%';
+  armorPending.style.borderRadius=getComputedStyle(armorEl).borderRadius;armorPending.style.setProperty('--charge',charge);
+ }else armorPending.hidden=true;
  const part=Math.min(hp,toHealth(stored*mult())/10**hpExp);
  if(!(part>0)){pending.hidden=true;return;}
  pending.hidden=false;pending.style.left=clamp((hp-part)/maxHp)*100+'%';pending.style.width=clamp(part/maxHp)*100+'%';
+ // Скругление — как у красной заливки полоски здоровья; яркость трещин — доля накопленных ударов.
+ pending.style.borderRadius=getComputedStyle($('fill')).borderRadius;pending.style.setProperty('--charge',charge);
 }
 function floatText(text,cls){
  if(!settings.damage)return;const pop=document.createElement('div');pop.className='float '+cls;pop.textContent=text;pop.style.marginLeft=(Math.random()*120-60)+'px';arena.append(pop);setTimeout(()=>pop.remove(),1125);
@@ -168,13 +198,14 @@ function floatText(text,cls){
 // Удар навыка магии по замёрзшему врагу: урон не наносится, а копится; лёд трескается.
 function absorbDamage(damage){
  if(!on||enemySerial!==serial||locked||hp<=0||!(damage>0))return false;
- stored+=damage;hits++;window.skillSfx?.play('iceCrack');floatText('❄ '+formatAmount(Number(damage.toFixed(2))),'ice-absorb');
+ damage*=(1+T('ice_store')*.02*hits)*(window.skillTalents?.hit('ice_crit')??1);
+ stored+=damage;hits++;window.skillSfx?.play('iceCrack');for(const el of [pending,armorPending]){el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit');}floatText('❄ '+formatAmount(Number(damage.toFixed(2))),'ice-absorb');
  const x=rnd(-.18,.18),y=rnd(-.2,.15),n=2+Math.floor(hits/4),lines=[];
  for(let i=0;i<n;i++){const a=rnd(0,TAU),len=rnd(.14,.24)+hits*.016;lines.push(zig(x,y,x+Math.cos(a)*len,y+Math.sin(a)*len,.035,3));}
  cracks.push(lines);layerDirty=true;hitFx={x,y,t:0};
  if(!quietFx()){const e=readEnemy();burst({...e,cx:e.cx+x*e.w,cy:e.cy+y*e.h},3,.45);}
  showPending();showDebuff();update();start();
- if(hits>=MAX_HITS||lethal())release();
+ if(hits>=maxHits()||lethal())release();
  return true;
 }
 // Вызывают модули навыков магии вместо attack(true, scale): true — урон ушёл в лёд, бить не нужно.
@@ -186,7 +217,7 @@ function absorb(scale){
 // Лёд взрывается: накопленный урон наносится одним ударом в двойном размере. Бьёт и при открытых окнах.
 function release(){
  if(!on)return;
- const damage=Number((stored*mult()).toFixed(2)),alive=enemySerial===serial&&!locked&&hp>0;
+ const full=hits>=maxHits()&&T('ice_full')>0,damage=Number((stored*mult()*(full?2:1)).toFixed(2)),alive=enemySerial===serial&&!locked&&hp>0;
  on=false;until=0;thaw();window.skillSfx?.play('iceShatter');
  if(!quietFx()){const e=readEnemy();burst(e,30,1.2);rings.push({x:e.cx,y:e.cy,r0:20*e.k,r1:Math.max(e.w,e.h)*.95,life:.55,age:0,color:ICE,width:5*e.k},{x:e.cx,y:e.cy,r0:10*e.k,r1:Math.max(e.w,e.h)*.6,life:.7,age:0,color:'#ffffff',width:3*e.k});flash=1;melt=1;
   monster.style.setProperty('--power-shake-scale',1.3);monster.classList.remove('hit','power-shaken');void monster.offsetWidth;monster.classList.add('power-shaken');setTimeout(()=>monster.classList.remove('power-shaken'),350);}
@@ -194,6 +225,7 @@ function release(){
  if(!alive||!(damage>0))return;
  const long=longDamageFloat,through=hitThroughWindows,before=arena.querySelectorAll('.float').length;
  longDamageFloat=hitThroughWindows=true;try{attack(true,null,false,false,damage);}finally{longDamageFloat=long;hitThroughWindows=through;}
+ if(enemySerial!==serial&&T('ice_flow'))window.skillTalents.mana(T('ice_flow'));
  const all=arena.querySelectorAll('.float');if(all.length>before){const pop=all[all.length-1];pop.classList.remove('phantom-float');pop.classList.add('ice-float');}
 }
 // Враг сменился или бой сброшен: лёд пропадает без взрыва, накопленное теряется.
@@ -202,14 +234,14 @@ function use(){
  renderMana();checkBossTimer();
  if(!unlocked||on||locked||hp<=0||document.querySelector('dialog[open]'))return;
  if(bossLeft()<BOSS_MARGIN){$('message').textContent=NAME+': до конца боя меньше '+secs(BOSS_MARGIN)+' с — лёд не успеет.';return;}
- if(mana<MANA_COST){showManaWarning(button);return;}
- spendSkillMana(MANA_COST);renderMana();saveProgress();window.skillSfx?.play('iceFreeze');
- on=true;until=Date.now()+DURATION;t0=performance.now();hits=0;stored=0;cracks.length=0;layerDirty=true;serial=enemySerial;castMax=maxHp;melt=0;
+ if(mana<manaCost()){showManaWarning(button);return;}
+ spendSkillMana(manaCost());renderMana();saveProgress();window.skillSfx?.play('iceFreeze');
+ on=true;until=Date.now()+duration();t0=performance.now();hits=0;stored=0;cracks.length=0;layerDirty=true;serial=enemySerial;castMax=maxHp;melt=0;
  pose=hurtPose();
  if(pose){clearTimeout(monsterHurtTimer);keepPose();maskFor=null;monster.classList.add('ice-frozen');holdAnimations();}
  else{baseHurt();poseAt=performance.now()+POSE_MS;}
  showDebuff();
- $('message').textContent=NAME+'! Урон навыков магии копится во льду и будет нанесён в двойном размере — через '+secs(DURATION)+' с или после '+MAX_HITS+' ударов.';
+ $('message').textContent=NAME+'! Урон навыков магии копится во льду и будет нанесён ×'+xMult()+' — через '+secs(duration())+' с или после '+maxHits()+' ударов.';
  start();update();
 }
 // Ход по часам. Зовётся из кадра и по таймеру: в скрытой вкладке кадры не идут, а лёд всё равно должен взорваться вовремя.
@@ -260,12 +292,13 @@ const start=()=>{if(!raf){last=performance.now();raf=requestAnimationFrame(frame
 function update(){
  const left=on?Math.max(0,until-Date.now()):0;
  button.classList.toggle('skill-unlocked',unlocked);button.classList.toggle('ice-on',on);
- button.classList.toggle('mana-insufficient',unlocked&&!on&&mana<MANA_COST);
- button.style.setProperty('--cooldown-angle',(on?left/DURATION:0)*360+'deg');
+ button.classList.toggle('mana-insufficient',unlocked&&!on&&mana<manaCost());
+ button.style.setProperty('--cooldown-angle',(on?left/duration():0)*360+'deg');
  button.querySelector('.ice-time').textContent=on?Math.ceil(left/1000)+'с':'';
+ {const l=button.querySelector('.skill-mana-cost'),v=manaText();if(l&&l.textContent!==v){l.textContent=v;l.setAttribute('aria-label','Стоимость: '+v+' маны');}}
  button.disabled=!unlocked||on;
- button.title=unlocked?NAME+' · враг во льду '+secs(DURATION)+' с: урон навыков магии копится и наносится ×'+xMult()+' одним ударом (или после '+MAX_HITS+' ударов) · '+MANA_COST+' маны'+(on?' · ударов: '+hits+'/'+MAX_HITS:''):'';
- button.setAttribute('aria-label',NAME+(on?' — враг во льду, ударов '+hits+' из '+MAX_HITS:''));
+ button.title=unlocked?NAME+' · враг во льду '+secs(duration())+' с: урон навыков магии копится и наносится ×'+xMult()+' одним ударом (или после '+maxHits()+' ударов) · '+manaText()+' маны'+(on?' · ударов: '+hits+'/'+maxHits():''):'';
+ button.setAttribute('aria-label',NAME+(on?' — враг во льду, ударов '+hits+' из '+maxHits():''));
  setSkillHidden(button,!unlocked,SLOT);
  section.classList.toggle('skill-open',unlocked);
  updateTreePoints();
@@ -285,9 +318,9 @@ section.onkeydown=event=>{if(event.target===section&&(event.key==='Enter'||event
 function showInfo(anchor){
  hideItemTooltip(true);(anchor.closest('dialog[open]')||document.body).append(itemTooltip);itemTooltip.replaceChildren();itemTooltip.className='item-tooltip skill-info-tooltip';
  const title=document.createElement('h3');title.textContent=NAME;
- const text=document.createElement('p');text.textContent='Враг замерзает на '+secs(DURATION)+' с и застывает. Пока он во льду, урон навыков магии не наносится, а копится; лёд трескается от каждого удара. Лёд взрывается и наносит всё накопленное одним ударом в двойном размере: когда выйдет время, после '+MAX_HITS+' ударов магией, за '+secs(BOSS_MARGIN)+' с до конца боя с боссом или сразу, как только урона хватает, чтобы убить врага. Голубой участок на полоске здоровья показывает будущий урон. Если до конца боя с боссом меньше '+secs(BOSS_MARGIN)+' с, применить навык нельзя.';
+ const text=document.createElement('p');text.textContent='Враг замерзает на '+secs(duration())+' с и застывает. Пока он во льду, урон навыков магии не наносится, а копится; лёд трескается от каждого удара. Лёд взрывается и наносит всё накопленное одним ударом ×'+xMult()+': когда выйдет время, после '+maxHits()+' ударов магией, за '+secs(BOSS_MARGIN)+' с до конца боя с боссом или сразу, как только урона хватает, чтобы убить врага. Голубой участок на полоске здоровья показывает будущий урон. Если до конца боя с боссом меньше '+secs(BOSS_MARGIN)+' с, применить навык нельзя.';
  const state=document.createElement('p');state.className='skill-info-state';state.textContent=unlocked?'Навык открыт · '+(window.skillDockHint?.('iceBlock')||'перетащи на панель'):skillUnlockHint(INDEX);
- itemTooltip.append(title,tooltipRow('💧','Мана',String(MANA_COST)),tooltipRow('❄','Лёд держится',secs(DURATION)+' с или '+MAX_HITS+' ударов магией'),tooltipRow('💥','Взрыв','накопленный урон ×'+xMult()),text,state);
+ itemTooltip.append(title,tooltipRow('💧','Мана',manaText()),tooltipRow('❄','Лёд держится',secs(duration())+' с или '+maxHits()+' ударов магией'),tooltipRow('💥','Взрыв','накопленный урон ×'+xMult()),text,state);
  itemTooltip.hidden=false;if(itemTooltip.showPopover&&!itemTooltip.matches(':popover-open'))itemTooltip.showPopover();placeItemTooltip(anchor);
 }
 skillUnlockers[INDEX]=()=>unlock();

@@ -3,13 +3,16 @@
 // когда размещены все отметки, разрезы срабатывают по очереди с шагом 0,2 с и бьют только того врага, на котором оставлены.
 // Таланты: «Серия разрезов» добавляет отметки, «Перекрёстный разрез» усиливает серию за каждое пересечение отметок.
 // Все числа навыка и талантов — в precise-cut-data.js.
+// Предметы меняют навык через window.cutHooks (legendary-effects.js): extraMarks() — доп. отметки, countCross() — считать
+// пересечения и без таланта, cross() — на каждое пересечение, damage() — множитель урона; во время удара стоит window.cutStriking.
 (()=>{
 const CFG=Object.assign({mana:25,baseCuts:3,icon:'assets/precision-cut-icon-v1.png',
  series:{name:'Серия разрезов',cutsPerRank:1,costs:[1,2,3,4,5,6,7]},cross:{name:'Перекрёстный разрез',bonusPerCross:.05,costs:[1]}},window.PRECISE_CUT||{});
 const CUT_KEY='forest-frontier-cut-v1',CUT_MANA=CFG.mana;
+// Полоска вдоль разреза: чуть длиннее самого разреза (TRAIL_LENGTH × его длина), гаснет к концам; экран не делит.
+const TRAIL_LENGTH=1.7,TRAIL_MS=340,TRAIL_GAP=1.5,TRAIL_GAP_POWER=3;
 const SAMPLE_STALE=150,SPEED_WINDOW=120,FIRE_STEP=200,FX_MS=500,MARK_DRAW_MS=160;
 // Сдвиг сцены при срабатывании разреза: длительность и смещение половин (пиксели, к базовому прибавляется доля от силы взмаха).
-const WORLD_MS=340,WORLD_GAP=1.5,WORLD_GAP_POWER=3,WORLD_SLIDE=3,WORLD_SLIDE_POWER=8;
 // Область попадания — эллипс внутри изображения врага (доли его ширины и высоты).
 const HIT={cx:.5,cy:.48,rx:.43,ry:.45};
 const SERIES_MAX=CFG.series.costs.length,CROSS_MAX=CFG.cross.costs.length;
@@ -19,6 +22,8 @@ try{const saved=JSON.parse(localStorage.getItem(CUT_KEY));cutUnlocked=saved?.unl
  if(Number.isInteger(saved?.series))seriesRank=Math.max(0,Math.min(SERIES_MAX,saved.series));
  if(Number.isInteger(saved?.cross))crossRank=Math.max(0,Math.min(CROSS_MAX,saved.cross));}catch{}
 function saveCut(){try{localStorage.setItem(CUT_KEY,JSON.stringify({unlocked:cutUnlocked,series:seriesRank,cross:crossRank}));}catch{}}
+const T=key=>window.skillTalents?.rank(key)||0;// таланты навыка — skill-talents.js
+const manaCost=()=>CUT_MANA-T('cut_mana')*1.5,manaText=()=>String(manaCost()).replace('.',','),cooldown=()=>CUT_COOLDOWN-T('cut_cool')*600,crossBonus=()=>CFG.cross.bonusPerCross+T('cut_weave')*.005;
 const cutsTotal=()=>CFG.baseCuts+seriesRank*CFG.series.cutsPerRank;
 const spentOn=(costs,rank)=>costs.slice(0,rank).reduce((sum,cost)=>sum+cost,0);
 const cutSpent=()=>spentOn(CFG.series.costs,seriesRank)+spentOn(CFG.cross.costs,crossRank);
@@ -26,7 +31,7 @@ const cutSpentMax=()=>spentOn(CFG.series.costs,SERIES_MAX)+spentOn(CFG.cross.cos
 
 // active — навык включён (идёт набор отметок или их срабатывание); firing — отметки уже срабатывают.
 // runTotal и runCross фиксируются при активации: прокачка во время серии действует только на следующую.
-let active=false,firing=false,token=0,marks=[],timers=[],runTotal=CFG.baseCuts,runCross=false,crossings={};
+let active=false,firing=false,token=0,marks=[],timers=[],runTotal=CFG.baseCuts,runCross=false,runFlawless=false,crossings={};
 // Перезарядка после того, как все разрезы сработали (в памяти; новая попытка в подземелье её снимает).
 const CUT_COOLDOWN=5000;let cutReadyAt=0,cutCoolTimer=null;
 // armed — курсор побывал вне врага после прошлого разреза: одно касание врага даёт одну отметку.
@@ -57,15 +62,9 @@ style.textContent=`
 #cutSkill.skill-running{filter:none;box-shadow:0 0 0 2px #d8efff,0 0 18px #9fd6ff}
 .cut-mark,.cut-fx{position:absolute;z-index:6;pointer-events:none;transform:translate(-50%,-50%) rotate(var(--angle))}
 .cut-mark{height:3px;border-radius:2px;background:linear-gradient(90deg,transparent,#fff 10%,#fff 90%,transparent);opacity:var(--opacity);filter:brightness(var(--bright));box-shadow:0 0 var(--glow) #bfe4ff,0 0 calc(var(--glow) / 2.5) #fff}
-.cut-world{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
-.cut-world-half{position:absolute;inset:0;will-change:transform}
-.cut-world-half>.dungeon-scene{display:block}
-.cut-world-sprite{position:absolute}
-.cut-world-sprite>svg{display:block;width:100%;height:100%;animation:none;transition:none}
-.cut-world-line{position:absolute;height:3px;background:linear-gradient(90deg,transparent,#fff 6%,#fff 94%,transparent);box-shadow:0 0 12px #fff,0 0 26px #bfe4ff}
-.cut-world-line.phantom{z-index:2;pointer-events:none;background:linear-gradient(90deg,transparent,#efe6ff 6%,#efe6ff 94%,transparent);box-shadow:0 0 12px #c9a8ff,0 0 26px #a878ff}
-#monster.cut-world-hide>svg:not(.slash-effect){visibility:hidden}
 .cut-fx{height:0}
+.cut-trail{position:absolute;z-index:5;height:3px;pointer-events:none;background:linear-gradient(90deg,transparent,#fff 22%,#fff 78%,transparent);box-shadow:0 0 12px #fff8,0 0 26px #bfe4ff66}
+.cut-trail.phantom{background:linear-gradient(90deg,transparent,#efe6ff 22%,#efe6ff 78%,transparent);box-shadow:0 0 12px #c9a8ff88,0 0 26px #a878ff66}
 .cut-fx>span{position:absolute;left:0;right:0;top:50%;border-radius:50%}
 .cut-spark{position:absolute;z-index:7;width:4px;height:4px;margin:-2px;border-radius:50%;background:#fff;box-shadow:0 0 6px #bfe4ff,0 0 2px #fff;pointer-events:none}
 .cut-cursor{position:fixed;left:0;top:0;z-index:40;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fff 0 35%,#e6f5ff 50%,transparent 72%);box-shadow:0 0 10px 4px #bfe4ff88,0 0 22px 8px #9fd6ff33}
@@ -116,11 +115,12 @@ const multiplierLabel=document.createElement('div');multiplierLabel.className='c
 function updateCutUI(){
  const collecting=active&&!firing,total=active?runTotal:cutsTotal(),cooling=Math.max(0,cutReadyAt-Date.now());
  button.classList.toggle('skill-unlocked',cutUnlocked);button.classList.toggle('skill-running',active);
- button.classList.toggle('mana-insufficient',cutUnlocked&&!active&&mana<CUT_MANA);button.classList.toggle('skill-cooling',cooling>0&&!active);button.style.setProperty('--cooldown-angle',Math.min(1,cooling/CUT_COOLDOWN)*360+'deg');
+ button.classList.toggle('mana-insufficient',cutUnlocked&&!active&&mana<manaCost());button.classList.toggle('skill-cooling',cooling>0&&!active);button.style.setProperty('--cooldown-angle',Math.min(1,cooling/cooldown())*360+'deg');
  clearTimeout(cutCoolTimer);if(cooling>0&&!active)cutCoolTimer=setTimeout(updateCutUI,100);
- button.disabled=!cutUnlocked||active||locked||(cooling>0&&mana>=CUT_MANA);
+ {const l=button.querySelector('.skill-mana-cost'),v=manaText();if(l&&l.textContent!==v){l.textContent=v;l.setAttribute('aria-label','Стоимость: '+v+' маны');}}
+ button.disabled=!cutUnlocked||active||locked||(cooling>0&&mana>=manaCost());
  button.querySelector('.cut-count').textContent=collecting?(total-marks.length)+'/'+total:cooling>0?Math.ceil(cooling/1000)+'с':'';
- button.title=cutUnlocked?'Точный разрез · '+CUT_MANA+' маны · '+cutsTotal()+' отложенных разрезов · урон ×0,5–×2,5 от скорости мыши · перезарядка '+CUT_COOLDOWN/1000+' с':'';
+ button.title=cutUnlocked?'Точный разрез · '+manaText()+' маны · '+cutsTotal()+' отложенных разрезов · урон ×0,5–×2,5 от скорости мыши · перезарядка '+String(cooldown()/1000).replace('.',',')+' с':'';
  button.setAttribute('aria-label','Точный разрез'+(collecting?' — осталось разрезов: '+(total-marks.length)+' из '+total:''));
  setSkillHidden(button,!cutUnlocked,4);
  updateCutTalentSection();
@@ -129,11 +129,11 @@ function updateCutUI(){
 function useCut(){
  renderMana();checkBossTimer();
  if(!cutUnlocked||active||locked||hp<=0||modalOpen())return;
- if(mana<CUT_MANA){showManaWarning(button);return;}
+ if(mana<manaCost()){showManaWarning(button);return;}
  if(Date.now()<cutReadyAt)return;
- spendSkillMana(CUT_MANA);renderMana();saveProgress();
+ spendSkillMana(manaCost());renderMana();saveProgress();
  active=true;firing=false;marks=[];token++;armed=true;samples=[];lastPoint=null;
- runTotal=cutsTotal();runCross=crossRank>0;crossings={};
+ runTotal=cutsTotal()+(window.cutHooks?.extraMarks?.()||0);runCross=crossRank>0;crossings={};
  resetMultiplier();
  $('message').textContent='Точный разрез: задень врага курсором '+runTotal+' раз. Чем быстрее взмах — тем сильнее разрез.';
  updateCutUI();
@@ -219,19 +219,19 @@ function crossPoint(a,b){
  if(t<=eps||t>=1-eps||u<=eps||u>=1-eps)return null;
  return {x:p.x+t*r.x,y:p.y+t*r.y};
 }
-const crossMultiplier=enemy=>1+CFG.cross.bonusPerCross*(crossings[enemy]||0);
+const crossMultiplier=enemy=>1+crossBonus()*(crossings[enemy]||0);
 // Отметка зафиксирована: считаем её пересечения с уже лежащими отметками на том же враге.
 function settleMark(mark){
  if(mark.settled)return;mark.settled=true;
- if(runCross){
+ if(runCross||window.cutHooks?.countCross?.()){
   const before=crossMultiplier(mark.enemy);
   for(const other of marks){
    if(other===mark||!other.settled||other.enemy!==mark.enemy)continue;
    const point=crossPoint(mark,other);if(!point)continue;
    crossings[mark.enemy]=(crossings[mark.enemy]||0)+1;
-   crossFlash(point);
+   crossFlash(point);window.cutHooks?.cross?.(point);
   }
-  showMultiplier(crossMultiplier(mark.enemy),before);
+  if(runCross)showMultiplier(crossMultiplier(mark.enemy),before);
  }
  // Урон начинается, только когда размещены и зафиксированы все отметки серии.
  if(!firing&&marks.length===runTotal&&marks.every(m=>m.settled))startFiring();
@@ -277,6 +277,7 @@ function fadeMultiplier(){
 
 function startFiring(){
  firing=true;cursor.hidden=true;const current=token;
+ runFlawless=T('cut_flawless')>0&&marks.every(m=>m.multiplier>=2);// «Безупречная серия»
  marks.forEach((mark,i)=>timers.push(setTimeout(()=>{if(current===token)fireMark(mark,i===marks.length-1);},FIRE_STEP*(i+1))));
  timers.push(setTimeout(()=>{if(current===token)finishCut();},FIRE_STEP*marks.length+FX_MS));
  updateCutUI();
@@ -291,8 +292,8 @@ function oppositeMark(mark){
 // Урон каждого разреза: обычный удар × множитель скорости × множитель перекрестий всей серии на этом враге.
 function fireMark(mark,last){
  const sameEnemy=mark.enemy===enemyKey()&&!locked&&hp>0;
- if(sameEnemy){window.skillSfx?.play('cut');attack(true,mark.multiplier*(runCross?crossMultiplier(mark.enemy):1)*(window.skillPower?.(3)??1),true);window.phantomApi?.echo(()=>{const copy=oppositeMark(mark);strikeFx(copy,true);phantomLine(copy);});}
- if(sameEnemy&&!quietFx()){strikeFx(mark);worldSplit(mark);}
+ if(sameEnemy){window.skillSfx?.play('cut');window.cutStriking=true;try{attack(true,(window.cutHooks?.damage?.()??1)*mark.multiplier*(runCross?crossMultiplier(mark.enemy):1)*(window.skillPower?.(3)??1)*(1+T('cut_power')*.1)*(runFlawless?2:1)*(window.skillTalents?.hit('cut_crit','cut_boss')??1),true);}finally{window.cutStriking=false;}window.phantomApi?.echo(()=>{const copy=oppositeMark(mark);strikeFx(copy,true);});}
+ if(sameEnemy&&!quietFx())strikeFx(mark);
  if(last)fadeMultiplier();
  const el=mark.el;if(!el)return;
  el.animate([{opacity:mark.opacity},{opacity:0}],{duration:quietFx()?250:FX_MS,easing:'ease-out',fill:'forwards'}).onfinish=()=>el.remove();
@@ -307,6 +308,9 @@ function strikeFx(mark,phantom=false){
  const fx=document.createElement('div');fx.className='cut-fx'+(phantom?' phantom':'');
  fx.style.cssText=`left:${mark.x}px;top:${mark.y}px;width:${mark.length}px;--angle:${mark.angle}deg;--bright:${mark.brightness};--glow:${mark.glow}px`;
  fx.innerHTML='<span class="cut-open-glow"></span><span class="cut-open"></span>';$('arena').append(fx);setTimeout(()=>fx.remove(),FX_MS+80);
+ const trail=document.createElement('div'),far=mark.length*TRAIL_LENGTH,gap=TRAIL_GAP+TRAIL_GAP_POWER*mark.intensity;trail.className='cut-trail'+(phantom?' phantom':'');
+ trail.style.cssText=`left:${mark.x-far/2}px;top:${mark.y-1.5}px;width:${far}px`;$('arena').append(trail);setTimeout(()=>trail.remove(),TRAIL_MS+60);
+ trail.animate([{transform:`rotate(${mark.angle}deg) scaleY(.4)`,opacity:1},{transform:`rotate(${mark.angle}deg) scaleY(${(1+gap*.7).toFixed(2)})`,opacity:1,offset:.3},{transform:`rotate(${mark.angle}deg) scaleY(.2)`,opacity:0}],{duration:TRAIL_MS,easing:'ease-out',fill:'forwards'});
  const [glow,open]=fx.children,width=3+6*mark.intensity,ease={duration:FX_MS,easing:'ease-out',fill:'forwards'};
  glow.animate([{opacity:0,transform:'scaleY(.4)'},{opacity:.9,transform:'scaleY(1)',offset:.3},{opacity:0,transform:'scaleY(1.6)'}],ease);
  open.animate([{transform:'scaleY(1)',opacity:1},{transform:`scaleY(${width})`,opacity:1,offset:.3},{transform:'scaleY(.2)',opacity:0}],{...ease,easing:'cubic-bezier(.3,0,.4,1)'});
@@ -316,58 +320,13 @@ function strikeFx(mark,phantom=false){
   if(!phantom){spark(mark.x+ux*along-uy*side*spread,mark.y+uy*along+ux*side*spread,uy*side*spread,-ux*side*spread,FX_MS*(.5+Math.random()*.35));continue;}
   spark(mark.x+ux*along,mark.y+uy*along,-uy*side*spread+ux*(Math.random()-.5)*30,ux*side*spread+uy*(Math.random()-.5)*30,FX_MS*(.6+Math.random()*.4),phantom);}
 }
-// «Рассечённый мир»: сцена (фон и враг) на миг сдвигается вдоль линии разреза, по всему экрану проходит белая линия.
-// Половины — копии сцены под интерфейсом арены, поэтому панели и кнопки остаются на месте. Фантомные копии рисуют только линию, сцену они не сдвигают.
-let worldLayer=null,worldTimer=0;
-function clearWorldSplit(){
- clearTimeout(worldTimer);worldLayer?.remove();worldLayer=null;$('monster').classList.remove('cut-world-hide');
-}
-function worldLine(parent,mark,far,gap,phantom=false){
- const line=document.createElement('div');line.className='cut-world-line'+(phantom?' phantom':'');
- line.style.cssText=`left:${mark.x-far/2}px;top:${mark.y-1.5}px;width:${far}px`;parent.append(line);
- line.animate([{transform:`rotate(${mark.angle}deg) scaleY(.4)`,opacity:1},{transform:`rotate(${mark.angle}deg) scaleY(${(1+gap*.7).toFixed(2)})`,opacity:1,offset:.3},{transform:`rotate(${mark.angle}deg) scaleY(.2)`,opacity:0}],{duration:WORLD_MS,easing:'ease-out',fill:'forwards'});
- if(phantom)setTimeout(()=>line.remove(),WORLD_MS+40);
-}
-// Линия фантомной копии: такая же, как у разреза, но сцена не сдвигается, поэтому линия лежит прямо на арене поверх врага.
-function phantomLine(mark){
- const arena=$('arena'),zoom=arena.currentCSSZoom||1,box=arena.getBoundingClientRect();
- worldLine(arena,mark,Math.hypot(box.width,box.height)/zoom*2,WORLD_GAP+WORLD_GAP_POWER*mark.intensity,true);
-}
-function worldSplit(mark){
- clearWorldSplit();
- const arena=$('arena'),style=getComputedStyle(arena),zoom=arena.currentCSSZoom||1,box=arena.getBoundingClientRect();
- const w=box.width/zoom,h=box.height/zoom,far=Math.hypot(w,h)*2,rad=mark.angle*Math.PI/180,ux=Math.cos(rad),uy=Math.sin(rad),nx=-uy,ny=ux;
- const gap=WORLD_GAP+WORLD_GAP_POWER*mark.intensity,slide=WORLD_SLIDE+WORLD_SLIDE_POWER*mark.intensity;
- const sprite=hp>0&&!locked?enemySprite():null,withSprite=!!sprite&&sprite!==$('monster'),scene=arena.querySelector('.dungeon-scene');
- const showScene=scene&&getComputedStyle(scene).display!=='none'&&!scene.hidden;
- const layer=document.createElement('div');layer.className='cut-world';layer.setAttribute('aria-hidden','true');
- for(const side of [-1,1]){
-  const half=document.createElement('div');half.className='cut-world-half';
-  const ax=mark.x-ux*far,ay=mark.y-uy*far,bx=mark.x+ux*far,by=mark.y+uy*far;
-  half.style.clipPath=`polygon(${ax}px ${ay}px,${bx}px ${by}px,${bx+nx*side*far}px ${by+ny*side*far}px,${ax+nx*side*far}px ${ay+ny*side*far}px)`;
-  for(const prop of ['backgroundImage','backgroundSize','backgroundPosition','backgroundRepeat','backgroundColor'])half.style[prop]=style[prop];
-  if(showScene)half.append(scene.cloneNode(true));
-  if(withSprite){
-   const r=sprite.getBoundingClientRect(),holder=document.createElement('div');holder.className='cut-world-sprite';
-   holder.style.cssText=`left:${(r.left-box.left)/zoom}px;top:${(r.top-box.top)/zoom}px;width:${r.width/zoom}px;height:${r.height/zoom}px`;
-   holder.append(sprite.cloneNode(true));half.append(holder);
-  }
-  layer.append(half);
-  const ox=(nx*side*gap+ux*side*slide).toFixed(2),oy=(ny*side*gap+uy*side*slide).toFixed(2);
-  half.animate([{transform:'translate(0,0)'},{transform:`translate(${ox}px,${oy}px)`,offset:.3},{transform:'translate(0,0)'}],{duration:WORLD_MS,easing:'ease-out'});
- }
- worldLine(layer,mark,far,gap);
- (showScene?scene:null)?scene.after(layer):arena.prepend(layer);
- if(withSprite)$('monster').classList.add('cut-world-hide');
- worldLayer=layer;worldTimer=setTimeout(clearWorldSplit,WORLD_MS);
-}
 function finishCut(){
- cutReadyAt=Date.now()+CUT_COOLDOWN;active=false;firing=false;marks=[];timers=[];cursor.hidden=true;updateCutUI();
+ cutReadyAt=Date.now()+cooldown();active=false;firing=false;marks=[];timers=[];cursor.hidden=true;updateCutUI();
 }
 // Отмена: снимает отметки и делает недействительными все отложенные срабатывания.
 function cancelCut(){
- token++;timers.forEach(clearTimeout);timers=[];clearWorldSplit();
- marks.forEach(mark=>mark.el?.remove());document.querySelectorAll('.cut-mark,.cut-fx,.cut-world-line,.cut-spark,.cut-ring,.cut-cross-flash').forEach(el=>el.remove());
+ token++;timers.forEach(clearTimeout);timers=[];
+ marks.forEach(mark=>mark.el?.remove());document.querySelectorAll('.cut-mark,.cut-fx,.cut-trail,.cut-spark,.cut-ring,.cut-cross-flash').forEach(el=>el.remove());
  multiplierFade?.cancel();multiplierFade=null;multiplierLabel.hidden=true;
  marks=[];active=false;firing=false;cursor.hidden=true;lastPoint=null;samples=[];updateCutUI();
 }
@@ -416,8 +375,8 @@ function tooltipText(anchor,text,stateText){
 function showCutInfo(anchor){
  const total=cutsTotal();
  tooltipShell(anchor,'⟋ Точный разрез');
- itemTooltip.append(tooltipRow('💧','Мана',String(CUT_MANA)),tooltipRow('⟋','Разрезов',total+' отложенных'),tooltipRow('✦','Урон','×0,5–×2,5 от скорости мыши'),tooltipRow('⚔','Срабатывание','по очереди через 0,2 с'));
- if(crossRank>0)itemTooltip.append(tooltipRow('✕','Перекрестие','+'+String(CFG.cross.bonusPerCross).replace('.',',')+' к множителю серии'));
+ itemTooltip.append(tooltipRow('💧','Мана',manaText()),tooltipRow('⟋','Разрезов',total+' отложенных'),tooltipRow('✦','Урон','×0,5–×2,5 от скорости мыши'),tooltipRow('⚔','Срабатывание','по очереди через 0,2 с'));
+ if(crossRank>0)itemTooltip.append(tooltipRow('✕','Перекрестие','+'+String(Number(crossBonus().toFixed(3))).replace('.',',')+' к множителю серии'));
  tooltipText(anchor,'Задень врага курсором — кнопку мыши нажимать не нужно. Отметка появляется сразу при попадании и ложится по направлению взмаха; чем быстрее движение, тем длиннее и ярче разрез и выше его урон (×0,5 до 800 пикс./с, ×1,5 при 2400, ×2,5 от 4800). После каждого разреза выведи курсор за пределы врага. Когда оставлены все '+total+' отметок, они срабатывают одна за другой через 0,2 секунды и бьют только того врага, на котором были оставлены. Разрезы могут быть критическими.'+(crossRank>0?' Каждое пересечение двух отметок на одном враге усиливает всю серию.':''),
   cutUnlocked?'Навык открыт · '+skillDockHint('cut'):skillUnlockHint(3));
 }
@@ -429,8 +388,8 @@ const TALENTS=[
    text:'Каждый уровень добавляет ещё один разрез в серию: от '+CFG.baseCuts+' до '+(CFG.baseCuts+SERIES_MAX*CFG.series.cutsPerRank)+' за активацию. Стоимость уровней: '+CFG.series.costs.join(', ')+' очков талантов. Количество разрезов фиксируется при активации — прокачка во время серии действует со следующей.'};}},
  {key:'cross',cfg:CFG.cross,max:CROSS_MAX,rank:()=>crossRank,raise:()=>crossRank++,
   icon:'<svg viewBox="0 0 48 48" aria-hidden="true"><g stroke-linecap="round"><path d="M9 39 39 9" stroke="#bfe4ff" stroke-width="4"/><path d="M9 39 39 9" stroke="#fff" stroke-width="1.8"/><path d="M9 9 39 39" stroke="#bfe4ff" stroke-width="4"/><path d="M9 9 39 39" stroke="#fff" stroke-width="1.8"/></g><circle cx="24" cy="24" r="5" fill="#fff"/><path d="M24 14v20M14 24h20" stroke="#fff" stroke-width="1.2" opacity=".8"/></svg>',
-  info:()=>({rows:[['◇','Уровень таланта',crossRank+' / '+CROSS_MAX],['✕','За пересечение','+'+String(CFG.cross.bonusPerCross).replace('.',',')+' к множителю'],['◎','Пример','3 пересечения → ×'+String(1+3*CFG.cross.bonusPerCross).replace('.',',')]],
-   text:'Каждое пересечение двух отметок на одном враге добавляет +'+String(CFG.cross.bonusPerCross).replace('.',',')+' к общему множителю всей серии: множитель = 1 + '+String(CFG.cross.bonusPerCross).replace('.',',')+' × число пересечений. Он умножает урон каждого разреза поверх множителя скорости. Параллельные линии и касание концами не считаются. Под врагом показывается текущий множитель.'})}
+  info:()=>({rows:[['◇','Уровень таланта',crossRank+' / '+CROSS_MAX],['✕','За пересечение','+'+String(Number(crossBonus().toFixed(3))).replace('.',',')+' к множителю'],['◎','Пример','3 пересечения → ×'+String(Number((1+3*crossBonus()).toFixed(3))).replace('.',',')]],
+   text:'Каждое пересечение двух отметок на одном враге добавляет +'+String(Number(crossBonus().toFixed(3))).replace('.',',')+' к общему множителю всей серии: множитель = 1 + '+String(Number(crossBonus().toFixed(3))).replace('.',',')+' × число пересечений. Он умножает урон каждого разреза поверх множителя скорости. Параллельные линии и касание концами не считаются. Под врагом показывается текущий множитель.'})}
 ];
 function talentState(talent){
  const rank=talent.rank(),cost=talent.cfg.costs[rank];

@@ -1,30 +1,32 @@
 // Навык «Круг арканы» (магия, переключаемый). Пока включён, сжигает 5 маны в секунду. За врагом стоит большой магический
 // круг с четырьмя гнёздами под огоньки стихий: огонь, лёд, тьма, свет.
 // Ручной режим: раз в 2 с на 2 с загорается случайный незакреплённый огонёк; клик по его четверти круга закрепляет его,
-// и сразу загорается следующий. Автоматический режим: огоньки закрепляются сами, но появляются вдвое реже (раз в 4 с).
+// и сразу загорается следующий. Автоматический режим: огоньки закрепляются сами и появляются раз в 2 с.
 // Когда закреплены все четыре, круг схлопывается во врага и бьёт на 1000% урона атаки × skillPower(15), затем собирается заново.
 // Вид — вариант 1 «Классический аркан» (variants/arcane-circle-variants.html): круг рисуется кодом, подложка, пламя и
 // искры — текстуры Kenney из fx-textures.js.
 (()=>{
 const KEY='forest-frontier-arcane-circle-v1',NAME='Круг арканы',INDEX=15,SLOT=16;
-const MANA_PER_SECOND=5,MIN_MANA=1,PERIOD=2,AUTO_SLOWER=2,IGNITE=.4,COLLAPSE=.85,MULT=10;
+const MANA_PER_SECOND=5,MIN_MANA=1,PERIOD=2,AUTO_SLOWER=1,IGNITE=.4,COLLAPSE=.85,MULT=10;
 // Стихии по порядку гнёзд: сверху огонь, справа лёд, снизу тьма, слева свет.
 const EL=[{name:'огонь',color:'#ff7a2a',light:'#ffd08a',rgb:'255,122,42'},{name:'лёд',color:'#6fd0ff',light:'#e0f6ff',rgb:'111,208,255'},{name:'тьма',color:'#a35cff',light:'#e0c8ff',rgb:'163,92,255'},{name:'свет',color:'#ffe680',light:'#fffbe0',rgb:'255,230,128'}];
 const R=128,SOCK_R=R-17,GOLD='#ffd98a';// круг нарисован для радиуса 128 и масштабируется под врага
 const BASE_R=210,REF_SIZE=230,SIZE_SHARE=.3,MIN_R=185,MAX_R=270;// радиус круга на арене (в её пикселях), см. readEnemy
-const ICON=`<svg class="arcane-icon" viewBox="0 0 48 48" aria-hidden="true"><defs><radialGradient id="arcaneBg" cx=".5" cy=".4" r=".72"><stop offset="0" stop-color="#2c1f52"/><stop offset="1" stop-color="#0b0718"/></radialGradient></defs><circle cx="24" cy="24" r="23" fill="url(#arcaneBg)"/><circle cx="24" cy="24" r="17" fill="none" stroke="#ffd98a" stroke-width="1.6"/><circle cx="24" cy="24" r="13.5" fill="none" stroke="#ffd98a" stroke-width=".8"/><path d="M24 11.5 36.5 24 24 36.5 11.5 24z" fill="none" stroke="#b79bff" stroke-width="1.3"/><rect x="15.2" y="15.2" width="17.6" height="17.6" fill="none" stroke="#b79bff" stroke-width="1.3"/><circle cx="24" cy="7" r="3.2" fill="#ff7a2a"/><circle cx="41" cy="24" r="3.2" fill="#6fd0ff"/><circle cx="24" cy="41" r="3.2" fill="#a35cff"/><circle cx="7" cy="24" r="3.2" fill="#ffe680"/></svg>`;
+const ICON=`<img class="arcane-icon" src="assets/arcane-circle-icon.webp" alt="" aria-hidden="true" draggable="false">`;
 
 let unlocked=false,auto=false;
 // В сохранении нет режима — значит ручной (режим по умолчанию).
 try{const saved=JSON.parse(localStorage.getItem(KEY));unlocked=saved?.unlocked===true;auto=saved?.auto===true;}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({unlocked,auto}));}catch{}};
-const power=()=>MULT*(window.skillPower?.(INDEX)??1),num=x=>String(Math.round(x*100)/100).replace('.',',');
+const T=key=>window.skillTalents?.rank(key)||0;// таланты навыка — skill-talents.js
+const manaRate=()=>MANA_PER_SECOND-T('arcane_mana')*.3,period=()=>PERIOD/(1+T('arcane_rate')*.05);
+const power=()=>MULT*(1+T('arcane_power')*.1)*(window.skillPower?.(INDEX)??1),num=x=>String(Math.round(x*100)/100).replace('.',',');
 
 const style=document.createElement('style');
 style.textContent=`
 #arcaneSkill{cursor:pointer}
 #arcaneSkill:disabled{cursor:default}
-.arcane-icon{display:block;width:100%;height:100%}
+.arcane-icon{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}
 #arcaneSkill .arcane-icon{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);pointer-events:none}
 #arcaneSkill:not(.skill-unlocked) .arcane-icon{opacity:.4;filter:grayscale(.6)}
 #arcaneSkill.mana-insufficient .arcane-icon{filter:saturate(.4) brightness(.7)}
@@ -39,7 +41,7 @@ document.head.append(style);
 const button=document.createElement('button');button.type='button';button.className='skill-slot';button.id='arcaneSkill';
 button.innerHTML=`${ICON}<span class="skill-placeholder skill-empty-mark" aria-hidden="true">+</span><span class="skill-number">${SLOT}</span><span class="skill-mana-cost"></span>`;
 document.querySelector('.skill-bar').append(button);
-const burn=manaBurnFx(button,MANA_PER_SECOND),costLabel=button.querySelector('.skill-mana-cost');
+const burn=manaBurnFx(button,manaRate()),costLabel=button.querySelector('.skill-mana-cost');
 
 // ── Два полотна в арене: круг — под врагом, искры и вспышка — над ним ──
 // Нижнее полотно стоит в разметке перед #monster и без z-index, поэтому враг рисуется поверх круга, а надписи и панели
@@ -119,7 +121,7 @@ function drawCircle(g){
   lum(g,sigilPath(i,x,y,6),el.color,1.3,st?1:.5);
   if(st===1){flame(g,x,y,13+3*pulse,el);
    // кольцо вокруг огонька — сколько он ещё горит (в автоматическом режиме он закрепляется сам)
-   if(!auto)lum(g,gg=>{gg.moveTo(x,y-19);gg.arc(x,y,19,-Math.PI/2,-Math.PI/2+TAU*clamp(1-litT/PERIOD));},el.light,2);}
+   if(!auto)lum(g,gg=>{gg.moveTo(x,y-19);gg.arc(x,y,19,-Math.PI/2,-Math.PI/2+TAU*clamp(1-litT/period()));},el.light,2);}
   else if(st===2)flame(g,x,y,19+(col?8*Math.sin(ct*20)**2:0),el);
  }
 }
@@ -137,29 +139,31 @@ function setSocket(i){
  sock[i]=2;window.skillSfx?.play('arcaneSet');
  if(!quietFx()&&geo){const s=geo.r/R,an=angle(i),x=geo.cx+Math.cos(an)*SOCK_R*s,y=geo.cy+Math.sin(an)*SOCK_R*s;sparks(x,y,12,EL[i].color,s);rings.push({x,y,r0:8*s,r1:44*s,life:.4,age:0,color:EL[i].color,width:3*s});}
  if(sock.every(v=>v===2)){col={t:0};return;}
- if(!auto){lightNext();tick=PERIOD;}
+ if(!auto){lightNext();tick=period();}
 }
 // Схлопывание дошло до врага: 1000% урона атаки × сила навыка. Бьёт и при открытых окнах.
+let blows=0;// удары круга подряд — для «Полного аркана»
 function strike(){
- const k=power();window.skillSfx?.play('arcaneBoom');
+ const S=window.skillTalents,third=++blows%3===0&&T('arcane_third')>0,k=power()*(third?3:1)*(S?.hit('arcane_crit','arcane_boss','arcane_exec')??1);window.skillSfx?.play('arcaneBoom');
  if(!quietFx()&&geo){const s=geo.r/R;flash=1;
   EL.forEach((el,i)=>{sparks(geo.cx,geo.cy,12,el.color,s*1.4);rings.push({x:geo.cx,y:geo.cy,r0:14*s,r1:(70+i*28)*s,life:.5+i*.07,age:0,color:el.color,width:4*s});});
   const m=$('monster');m.style.setProperty('--power-shake-scale',1.4);m.classList.remove('hit','power-shaken');void m.offsetWidth;m.classList.add('power-shaken');setTimeout(()=>m.classList.remove('power-shaken'),350);}
- const long=longDamageFloat,through=hitThroughWindows;longDamageFloat=hitThroughWindows=true;try{if(!window.iceBlockApi?.absorb(k))attack(true,k);}finally{longDamageFloat=long;hitThroughWindows=through;}// во льду урон копится («Ледяная глыба»)
+ const long=longDamageFloat,through=hitThroughWindows;longDamageFloat=hitThroughWindows=true;try{if(!window.iceBlockApi?.absorb(k))magicStrike(()=>attack(true,k));}finally{longDamageFloat=long;hitThroughWindows=through;}// во льду урон копится («Ледяная глыба»)
+ if(T('arcane_flow'))S.mana(T('arcane_flow')*.5);
 }
 function rules(dt){
  if(!on||paused())return;
  if(col){col.t+=dt;if(col.t<COLLAPSE)return;
   // Круг схлопнулся. Если врага сейчас нет (убит, следующий ещё не вышел) — удар ждёт его до двух секунд.
   if(!locked&&hp>0)strike();else if(col.t<COLLAPSE+2)return;
-  col=null;sock.fill(0);grow=0;tick=PERIOD*.5;return;}
+  col=null;sock.fill(0);if(window.skillTalents?.roll('arcane_start',.05))sock[Math.floor(Math.random()*4)]=2;grow=0;tick=period()*.5;return;}
  const lit=sock.indexOf(1);
  if(lit>=0){litT+=dt;if(auto&&litT>=IGNITE){setSocket(lit);if(col)return;}}
- if((tick-=dt)<=0){tick=PERIOD*(auto?AUTO_SLOWER:1);lightNext();}
+ if((tick-=dt)<=0){tick=period()*(auto?AUTO_SLOWER:1);lightNext();}
 }
 function setOn(value,noCooldown=false){
  if(on===value)return;on=value;burn.setOn(on,noCooldown);button.setAttribute('aria-pressed',on);
- sock.fill(0);col=null;litT=0;
+ sock.fill(0);col=null;litT=0;blows=0;
  if(on){tick=.7;tickTimer=0;grow=1;geo=readEnemy();window.skillSfx?.play('arcaneOn');start();}else saveProgress();
  updateUI();
 }
@@ -175,8 +179,8 @@ function updateUI(){
  button.classList.toggle('skill-unlocked',unlocked);
  button.classList.toggle('mana-insufficient',unlocked&&!on&&mana<MIN_MANA);
  button.disabled=!unlocked;
- costLabel.textContent=num(MANA_PER_SECOND)+'/с';costLabel.setAttribute('aria-label','Стоимость: '+num(MANA_PER_SECOND)+' маны в секунду');
- button.title=unlocked?NAME+' · '+(auto?'автоматический: огонёк раз в '+num(PERIOD*AUTO_SLOWER)+' с':'ручной: огонёк раз в '+num(PERIOD)+' с, клик по его части круга')+' · удар на '+Math.round(power()*100)+'% урона · '+num(MANA_PER_SECOND)+' маны в секунду · '+(on?'выключить':'включить'):'';
+ costLabel.textContent=num(manaRate())+'/с';costLabel.setAttribute('aria-label','Стоимость: '+num(manaRate())+' маны в секунду');
+ button.title=unlocked?NAME+' · '+(auto?'автоматический: огонёк раз в '+num(period()*AUTO_SLOWER)+' с':'ручной: огонёк раз в '+num(period())+' с, клик по его части круга')+' · удар на '+Math.round(power()*100)+'% урона · '+num(manaRate())+' маны в секунду · '+(on?'выключить':'включить'):'';
  button.setAttribute('aria-label',NAME+(on?' — включён, закреплено огоньков: '+sock.filter(v=>v===2).length:''));
  setSkillHidden(button,!unlocked,SLOT);
  section.classList.toggle('skill-open',unlocked);
@@ -191,9 +195,9 @@ function burnMana(dt){
  if(!button.closest('.skill-bar')){setOn(false);return;}
  if(paused())return;
  tickTimer+=dt;saveTimer+=dt;manaUiTimer+=dt;
- regenerateMana();mana=Math.max(0,Number((mana-MANA_PER_SECOND*dt).toFixed(6)));
+ regenerateMana();mana=Math.max(0,Number((mana-manaRate()*dt).toFixed(6)));
  if(manaUiTimer>=.1){manaUiTimer=0;renderMana();}
- if(tickTimer>=1){tickTimer-=1;burn.tick(MANA_PER_SECOND);}
+ if(tickTimer>=1){tickTimer-=1;burn.tick(num(manaRate()));}
  if(saveTimer>=3){saveTimer=0;saveProgress();}
  if(mana<=0){renderMana();setOn(false);showManaWarning(button);}
 }
@@ -253,9 +257,9 @@ section.onkeydown=event=>{if(event.target===section&&(event.key==='Enter'||event
 function showInfo(anchor){
  hideItemTooltip(true);(anchor.closest('dialog[open]')||document.body).append(itemTooltip);itemTooltip.replaceChildren();itemTooltip.className='item-tooltip skill-info-tooltip';
  const title=document.createElement('h3');title.textContent=NAME;
- const text=document.createElement('p');text.textContent='Переключаемый навык: за врагом появляется магический круг с четырьмя гнёздами — огонь, лёд, тьма и свет. В ручном режиме раз в '+num(PERIOD)+' с на '+num(PERIOD)+' с загорается случайный огонёк: кликни по его части круга, и он закрепится, а следующий загорится сразу. В автоматическом огоньки закрепляются сами, но появляются раз в '+num(PERIOD*AUTO_SLOWER)+' с. Четыре закреплённых огонька схлопывают круг во врага. Режим переключается в этом окне, под значком навыка. Когда мана кончается, навык выключается.';
+ const text=document.createElement('p');text.textContent='Переключаемый навык: за врагом появляется магический круг с четырьмя гнёздами — огонь, лёд, тьма и свет. В ручном режиме раз в '+num(period())+' с на '+num(period())+' с загорается случайный огонёк: кликни по его части круга, и он закрепится, а следующий загорится сразу. В автоматическом огоньки закрепляются сами и появляются раз в '+num(period()*AUTO_SLOWER)+' с. Четыре закреплённых огонька схлопывают круг во врага. Режим переключается в этом окне, под значком навыка. Когда мана кончается, навык выключается.';
  const state=document.createElement('p');state.className='skill-info-state';state.textContent=unlocked?'Навык открыт · '+(window.skillDockHint?.('arcaneCircle')||'перетащи на панель'):skillUnlockHint(INDEX);
- itemTooltip.append(title,tooltipRow('🔮','Режим',auto?'автоматический · огонёк раз в '+num(PERIOD*AUTO_SLOWER)+' с':'ручной · огонёк раз в '+num(PERIOD)+' с'),tooltipRow('💧','Мана',num(MANA_PER_SECOND)+' в секунду'),tooltipRow('💥','Удар круга',Math.round(power()*100)+'% урона атаки'),tooltipRow('⏱','Перезарядка','5 с после выключения'),text,state);
+ itemTooltip.append(title,tooltipRow('🔮','Режим',auto?'автоматический · огонёк раз в '+num(period()*AUTO_SLOWER)+' с':'ручной · огонёк раз в '+num(period())+' с'),tooltipRow('💧','Мана',num(manaRate())+' в секунду'),tooltipRow('💥','Удар круга',Math.round(power()*100)+'% урона атаки'),tooltipRow('⏱','Перезарядка','5 с после выключения'),text,state);
  itemTooltip.hidden=false;if(itemTooltip.showPopover&&!itemTooltip.matches(':popover-open'))itemTooltip.showPopover();placeItemTooltip(anchor);
 }
 skillUnlockers[INDEX]=()=>unlock();
@@ -285,7 +289,7 @@ function setMode(value){
 }
 function fillMode(box){
  box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.mode==='auto')===auto)));
- box.querySelector('small').textContent=auto?'Огоньки закрепляются сами, но появляются раз в '+num(PERIOD*AUTO_SLOWER)+' секунды.':'Огонёк загорается раз в '+num(PERIOD)+' секунды: кликни по его части круга, и следующий загорится сразу.';
+ box.querySelector('small').textContent=auto?'Огоньки закрепляются сами и появляются раз в '+num(period()*AUTO_SLOWER)+' секунды.':'Огонёк загорается раз в '+num(period())+' секунды: кликни по его части круга, и следующий загорится сразу.';
 }
 function renderMode(){
  let box=$('talentTreeDialog').querySelector('.arcane-mode');

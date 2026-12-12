@@ -7,17 +7,20 @@
 const KEY='forest-frontier-storm-cloud-v1',NAME='Грозовое облако',INDEX=14,SLOT=15;
 const MANA_COST=40,DURATION=20000,INTERVAL=5000,CUT_MS=200,COOLDOWN=10000,MULT=5;
 const COLOR='#9fd0ff',RGB='150,200,255',CORE='#ffffff',CLOUD_DARK='#262d3a',CLOUD='#4a5568',CLOUD_LIGHT='#9aa6ba';
-const ICON=`<svg class="storm-icon" viewBox="0 0 48 48" aria-hidden="true"><defs><radialGradient id="stormBg" cx=".5" cy=".4" r=".72"><stop offset="0" stop-color="#1c2c48"/><stop offset="1" stop-color="#080d18"/></radialGradient></defs><circle cx="24" cy="24" r="23" fill="url(#stormBg)"/><path d="M14 25a7 7 0 0 1 1.6-13.8A9 9 0 0 1 32.4 9a7.5 7.5 0 0 1 2.2 14.7c-.6.9-1.6 1.3-2.6 1.3z" fill="#5a6678" stroke="#aab6ca" stroke-width="1.4" stroke-linejoin="round"/><path d="M26 22l-8 11h6l-3 10 10-14h-6l3-7z" fill="#fff6c8" stroke="#9fd0ff" stroke-width="1.3" stroke-linejoin="round"/></svg>`;
+const ICON=`<img class="storm-icon" src="assets/storm-cloud-icon.webp" alt="" aria-hidden="true" draggable="false">`;
 
 let saved={};try{saved=JSON.parse(localStorage.getItem(KEY))||{};}catch{}
 let unlocked=saved.unlocked===true,activeUntil=Number(saved.activeUntil)||0,nextAt=Number(saved.nextAt)||0,readyAt=Number(saved.readyAt)||0;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({unlocked,activeUntil,nextAt,readyAt}));}catch{}};
 const active=()=>Date.now()<activeUntil;
-const power=()=>MULT*(window.skillPower?.(INDEX)??1),pct=x=>Math.round(x*100),secs=ms=>String(Math.round(ms/100)/10).replace('.',',');
+let finale=active();// облако ещё не ударило на прощание
+const T=key=>window.skillTalents?.rank(key)||0;// таланты навыка — skill-talents.js
+const manaCost=()=>MANA_COST-T('storm_mana')*2,manaText=()=>String(manaCost()),duration=()=>DURATION+T('storm_long')*1000,cooldown=()=>COOLDOWN-T('storm_cool')*500,cutMs=()=>CUT_MS+T('storm_click')*20,cutText=()=>String(cutMs()/1000).replace('.',',');
+const power=()=>MULT*(1+T('storm_power')*.1)*(window.skillPower?.(INDEX)??1),pct=x=>Math.round(x*100),secs=ms=>String(Math.round(ms/100)/10).replace('.',',');
 
 const style=document.createElement('style');
 style.textContent=`
-.storm-icon{display:block;width:100%;height:100%}
+.storm-icon{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}
 #stormSkill .storm-icon{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);pointer-events:none}
 #stormSkill:not(.skill-unlocked) .storm-icon{opacity:.4;filter:grayscale(.6)}
 #stormSkill.skill-cooling .storm-icon,#stormSkill.storm-on .storm-icon{opacity:.4}
@@ -84,7 +87,10 @@ function drawCloud(tg,alpha,charge){
 // Полоска заряда под тучей: сколько осталось до разряда.
 function drawMeter(tg,alpha,charge){
  const u=tg.u,w=118*u,x=tg.cx-w/2,y=tg.cy+50*u,h=5*u;
- ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(x-1.5,y-1.5,w+3,h+3);ctx.fillStyle='rgba(255,255,255,.13)';ctx.fillRect(x,y,w,h);ctx.fillStyle=COLOR;ctx.fillRect(x,y,w*charge,h);ctx.restore();
+ ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(x-1.5,y-1.5,w+3,h+3);ctx.fillStyle='rgba(255,255,255,.13)';ctx.fillRect(x,y,w,h);ctx.fillStyle=COLOR;ctx.fillRect(x,y,w*charge,h);
+ // «В одно место дважды»: отметка середины — там бьёт дополнительный разряд.
+ if(window.stormHooks?.mid?.()){ctx.fillStyle=midDone?'rgba(255,255,255,.45)':'#fff6c0';ctx.fillRect(x+w/2-1.2*u,y-3*u,2.4*u,h+6*u);}
+ ctx.restore();
  if(charge>.02)glow(x+w*charge,y+h/2,9*u,RGB,.7*alpha);
 }
 function frame(now){
@@ -103,7 +109,7 @@ function frame(now){
   ctx.save();ctx.globalCompositeOperation='lighter';
   for(const r of rings){const k=r.age/r.life;ctx.globalAlpha=1-k;ctx.strokeStyle=COLOR;ctx.lineWidth=r.width*(1-k)+.5;ctx.beginPath();ctx.arc(r.x,r.y,Math.max(1,lerp(r.r0,r.r1,easeOut(k))),0,TAU);ctx.stroke();}
   ctx.restore();
-  if(flash>0){ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=`rgba(${RGB},${.22*flash})`;ctx.fillRect(0,0,cw,ch);ctx.restore();glow(tg.x,tg.y,230*tg.u,RGB,.6*flash);}
+  if(flash>0){ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=`rgba(${RGB},${.066*flash})`;ctx.fillRect(0,0,cw,ch);/* вспышка на весь экран, ослаблена на 70% */ctx.restore();glow(tg.x,tg.y,230*tg.u,RGB,.6*flash);}
  }else{bolts.length=parts.length=rings.length=0;flash=0;}
  // полоска заряда видна и без анимаций: по ней понятно, когда ударит разряд
  if(on)drawMeter(tg,anim?vis:1,charge);
@@ -113,8 +119,9 @@ function frame(now){
 const start=()=>{if(!raf){last=performance.now();raf=requestAnimationFrame(frame);}};
 
 // Разряд: MULT × урон атаки × сила навыка. Бьёт и при открытых окнах.
-function strike(){
- const k=power(),long=longDamageFloat,through=hitThroughWindows;
+// mul — сила разряда («Последний гром» бьёт втрое), chained — второй разряд «Ветвистой молнии», он третьего не даёт.
+function strike(mul=1,chained=false){
+ const S=window.skillTalents,k=power()*mul*(S?.hit('storm_crit','storm_boss')??1),serial=enemySerial,long=longDamageFloat,through=hitThroughWindows;
  window.skillSfx?.play('thunder');
  if(settings.animations){
   const tg=target(),u=tg.u,x0=tg.cx+rnd(-45,45)*u,y0=tg.cy+24*u,x1=tg.x+rnd(-10,10)*u,main=zigzag(x0,y0,x1,tg.y,30*u),branches=[];
@@ -123,24 +130,34 @@ function strike(){
   const m=$('monster');m.style.setProperty('--power-shake-scale',1.1);m.classList.remove('hit','power-shaken');void m.offsetWidth;m.classList.add('power-shaken');setTimeout(()=>m.classList.remove('power-shaken'),350);
   start();
  }
- longDamageFloat=hitThroughWindows=true;try{if(!window.iceBlockApi?.absorb(k))attack(true,k);}finally{longDamageFloat=long;hitThroughWindows=through;}// во льду урон копится («Ледяная глыба»)
+ longDamageFloat=hitThroughWindows=true;try{if(!window.iceBlockApi?.absorb(k))magicStrike(()=>attack(true,k));}finally{longDamageFloat=long;hitThroughWindows=through;}// во льду урон копится («Ледяная глыба»)
+ if(!chained&&S?.roll('storm_chain',.05))setTimeout(()=>{if(enemySerial===serial&&!locked&&hp>0&&unlocked)strike(1,true);},300);
 }
 // Ход облака по часам. Зовётся из кадра и по таймеру: в скрытой вкладке кадры не идут, а разряды всё равно должны бить.
+// Предметы (legendary-effects.js) через window.stormHooks: pre() — сколько разрядов сразу при применении (через PRE_MS),
+// mid() — ещё разряд на середине отсчёта до следующего (midDone — уже был в этом отсчёте).
+let midDone=false;const PRE_MS=500;
 function advance(){
  const now=Date.now();
+ if(nextAt&&!midDone&&now<nextAt&&now>=nextAt-INTERVAL/2&&nextAt<=activeUntil+50&&window.stormHooks?.mid?.()&&!locked&&hp>0){midDone=true;strike();}
  // Время разряда пришло, пока облако ещё живо. Если врага сейчас нет (убит, следующий ещё не вышел) — разряд ждёт его.
  if(nextAt&&now>=nextAt&&nextAt<=activeUntil+50){
   // Следующий разряд отсчитывается от планового времени, а не от «сейчас»: иначе задержки таймера копятся
   // и последний разряд не успевает до конца облака. Если разряд долго ждал врага — отсчёт идёт от удара.
-  if(!locked&&hp>0){strike();nextAt=(now-nextAt>1000?now:nextAt)+INTERVAL;save();}
+  if(!locked&&hp>0){strike();nextAt=(now-nextAt>1000?now:nextAt)+INTERVAL;midDone=false;save();}
   else if(now>activeUntil+1500){nextAt=0;save();}
+ }
+ // «Последний гром»: облако рассеялось — прощальный разряд. Врага нет — ждёт его до полутора секунд.
+ if(finale&&now>=activeUntil){
+  if(!T('storm_last')||now>activeUntil+1500)finale=false;
+  else if(!locked&&hp>0){finale=false;strike(3);}
  }
 }
 // Нажатие в любой точке экрана (левая кнопка мыши или палец), пока облако висит: разряд ближе на CUT_MS.
 document.addEventListener('pointerdown',event=>{
  if(!active()||event.button>0||event.isPrimary===false)return;
  const now=Date.now();if(nextAt<=now)return;
- nextAt=Math.max(now,nextAt-CUT_MS);
+ nextAt=Math.max(now,nextAt-cutMs());
  if(settings.animations){clickFx=1;arc=zigzag(rnd(-70,-20),rnd(-8,14),rnd(20,70),rnd(-8,14),10,3);}
  advance();start();
 },true);
@@ -148,10 +165,11 @@ function use(){
  renderMana();
  if(!unlocked||active()||document.querySelector('dialog[open]'))return;
  const now=Date.now();if(now<readyAt)return;
- if(mana<MANA_COST){showManaWarning(button);return;}
- spendSkillMana(MANA_COST);renderMana();window.skillSfx?.play('stormCast');
- activeUntil=now+DURATION;nextAt=now+INTERVAL;readyAt=activeUntil+COOLDOWN;save();saveProgress();
- $('message').textContent=NAME+'! Разряд на '+pct(power())+'% урона раз в '+secs(INTERVAL)+' с. Каждое нажатие приближает разряд на '+secs(CUT_MS)+' с.';
+ if(mana<manaCost()){showManaWarning(button);return;}
+ spendSkillMana(manaCost());renderMana();window.skillSfx?.play('stormCast');
+ finale=true;activeUntil=now+duration();nextAt=now+INTERVAL;midDone=false;readyAt=activeUntil+cooldown();save();saveProgress();
+ const pre=window.stormHooks?.pre?.()||0;for(let i=0;i<pre;i++)setTimeout(()=>{if(active()&&!locked&&hp>0)strike();},150+i*PRE_MS);
+ $('message').textContent=NAME+'! Разряд на '+pct(power())+'% урона раз в '+secs(INTERVAL)+' с. Каждое нажатие приближает разряд на '+cutText()+' с.';
  if(settings.animations){const tg=target();sparks(tg.cx,tg.cy,10,tg.u*.6);}
  start();update();
 }
@@ -159,12 +177,13 @@ function use(){
 function update(){
  const now=Date.now(),on=active(),cooling=!on&&now<readyAt;
  button.classList.toggle('skill-unlocked',unlocked);button.classList.toggle('storm-on',on);button.classList.toggle('skill-cooling',cooling);
- button.classList.toggle('mana-insufficient',unlocked&&!on&&mana<MANA_COST);
+ button.classList.toggle('mana-insufficient',unlocked&&!on&&mana<manaCost());
  const left=on?activeUntil-now:cooling?readyAt-now:0;
- button.style.setProperty('--cooldown-angle',(on?left/DURATION:cooling?left/COOLDOWN:0)*360+'deg');
+ button.style.setProperty('--cooldown-angle',(on?left/duration():cooling?left/cooldown():0)*360+'deg');
  button.querySelector('.storm-time').textContent=left>0?Math.ceil(left/1000)+'с':'';
- button.disabled=!unlocked||on||(cooling&&mana>=MANA_COST);
- button.title=unlocked?NAME+' · разряд на '+pct(power())+'% урона раз в '+secs(INTERVAL)+' с, '+secs(DURATION)+' с · '+MANA_COST+' маны · Перезарядка '+secs(COOLDOWN)+' с'+(on?' · облако ещё '+Math.ceil(left/1000)+' с':''):'';
+ {const l=button.querySelector('.skill-mana-cost'),v=manaText();if(l&&l.textContent!==v){l.textContent=v;l.setAttribute('aria-label','Стоимость: '+v+' маны');}}
+ button.disabled=!unlocked||on||(cooling&&mana>=manaCost());
+ button.title=unlocked?NAME+' · разряд на '+pct(power())+'% урона раз в '+secs(INTERVAL)+' с, '+secs(duration())+' с · '+manaText()+' маны · Перезарядка '+secs(cooldown())+' с'+(on?' · облако ещё '+Math.ceil(left/1000)+' с':''):'';
  button.setAttribute('aria-label',NAME+(on?' — действует':''));
  setSkillHidden(button,!unlocked,SLOT);
  section.classList.toggle('skill-open',unlocked);
@@ -183,9 +202,9 @@ section.onkeydown=event=>{if(event.target===section&&(event.key==='Enter'||event
 function showInfo(anchor){
  hideItemTooltip(true);(anchor.closest('dialog[open]')||document.body).append(itemTooltip);itemTooltip.replaceChildren();itemTooltip.className='item-tooltip skill-info-tooltip';
  const title=document.createElement('h3');title.textContent=NAME;
- const text=document.createElement('p');text.textContent='Над врагом на '+secs(DURATION)+' с появляется грозовая туча и раз в '+secs(INTERVAL)+' с бьёт во врага разрядом. Каждое нажатие в любой точке экрана приближает следующий разряд на '+secs(CUT_MS)+' с; длительность облака от этого не меняется. После облака — '+secs(COOLDOWN)+' с перезарядки.';
+ const text=document.createElement('p');text.textContent='Над врагом на '+secs(duration())+' с появляется грозовая туча и раз в '+secs(INTERVAL)+' с бьёт во врага разрядом. Каждое нажатие в любой точке экрана приближает следующий разряд на '+cutText()+' с; длительность облака от этого не меняется. После облака — '+secs(cooldown())+' с перезарядки.';
  const state=document.createElement('p');state.className='skill-info-state';state.textContent=unlocked?'Навык открыт · '+(window.skillDockHint?.('stormCloud')||'перетащи на панель'):skillUnlockHint(INDEX);
- itemTooltip.append(title,tooltipRow('💧','Мана',String(MANA_COST)),tooltipRow('⚡','Разряд',pct(power())+'% урона атаки'),tooltipRow('⏱','Между разрядами',secs(INTERVAL)+' с'),tooltipRow('👆','Нажатие','−'+secs(CUT_MS)+' с до разряда'),tooltipRow('⏱','Длительность',secs(DURATION)+' с'),tooltipRow('⏱','Перезарядка',secs(COOLDOWN)+' с'),text,state);
+ itemTooltip.append(title,tooltipRow('💧','Мана',manaText()),tooltipRow('⚡','Разряд',pct(power())+'% урона атаки'),tooltipRow('⏱','Между разрядами',secs(INTERVAL)+' с'),tooltipRow('👆','Нажатие','−'+cutText()+' с до разряда'),tooltipRow('⏱','Длительность',secs(duration())+' с'),tooltipRow('⏱','Перезарядка',secs(cooldown())+' с'),text,state);
  itemTooltip.hidden=false;if(itemTooltip.showPopover&&!itemTooltip.matches(':popover-open'))itemTooltip.showPopover();placeItemTooltip(anchor);
 }
 skillUnlockers[INDEX]=()=>unlock();
@@ -210,12 +229,12 @@ openTalentTree=function(index){
 $('adminUnlockStorm').addEventListener('click',()=>{unlocked=true;save();update();updateTalentCategories();window.skillDockRefresh?.();preload();adminCommit(NAME+' открыто.');});
 // Сброс прогресса закрывает навык, «Вернуть прогресс» в течение минуты возвращает его.
 let backup=null;
-$('confirmReset').addEventListener('click',()=>{backup={until:Date.now()+60000,unlocked};unlocked=false;activeUntil=0;nextAt=0;readyAt=0;save();update();});
+$('confirmReset').addEventListener('click',()=>{backup={until:Date.now()+60000,unlocked};unlocked=false;activeUntil=0;nextAt=0;readyAt=0;finale=false;save();update();});
 $('undoReset').addEventListener('click',()=>{if(backup&&Date.now()<backup.until){unlocked=backup.unlocked;save();update();}backup=null;});
 
 // timers — для подземелья: время действия и перезарядку можно отложить и вернуть (первый разряд после возврата — через полный интервал).
 window.stormCloudApi={unlocked:()=>unlocked,active,use,nextIn:()=>active()?Math.max(0,nextAt-Date.now()):0,
- timers:{get:()=>({activeUntil,readyAt}),set:s=>{activeUntil=s.activeUntil;readyAt=s.readyAt;nextAt=activeUntil>Date.now()?Date.now()+INTERVAL:0;save();update();if(active())start();}}};
+ timers:{get:()=>({activeUntil,readyAt}),set:s=>{activeUntil=s.activeUntil;readyAt=s.readyAt;nextAt=activeUntil>Date.now()?Date.now()+INTERVAL:0;finale=active();save();update();if(active())start();}}};
 if(unlocked)preload();
 if(active())start();
 update();

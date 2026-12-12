@@ -80,25 +80,30 @@ html body #heroTreeDialog button.ht-primary,html body #heroTreeDialog button.ht-
 .ht-state{font-size:12px;font-weight:700;color:#9ff28f}.ht-state.dirty{color:#edc77b}.ht-state.warn{color:#ff9ab0}
 .ht-body{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:12px;align-items:stretch}
 @media(max-width:880px){.ht-body{grid-template-columns:1fr}}
-.ht-view{position:relative;height:min(66dvh,640px);min-height:360px;overflow:hidden;border-radius:14px;border:1px solid #6a5530;background:radial-gradient(circle at 50% 50%,#3a2f1655,transparent 65%),linear-gradient(#18140e,#0f0d09);cursor:grab;touch-action:none;user-select:none}
+.ht-view{position:relative;height:min(66dvh,640px);min-height:360px;overflow:hidden;border-radius:14px;border:1px solid #6a5530;background:radial-gradient(circle at 50% 50%,#2a1f3a40,transparent 60%),#0d0a12;cursor:grab;touch-action:none;user-select:none}
 .ht-view.dragging{cursor:grabbing}.ht-view.editing{border-color:#d9a84e;box-shadow:inset 0 0 0 1px #d9a84e55}
 .ht-world{position:absolute;left:0;top:0;width:${SIZE}px;height:${SIZE}px;transform-origin:0 0}
 .ht-lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .ht-hint{position:absolute;left:10px;bottom:8px;font-size:10.5px;color:#d9a84e;opacity:.7;pointer-events:none}
-.ht-hero{position:absolute;left:${C}px;top:${C}px;width:104px;height:104px;margin:-52px;border-radius:50%;border:3px solid #ffcf6a;background:radial-gradient(circle at 40% 35%,#4a6a5a,#0c1d22);box-shadow:0 0 34px #ff9f2e77,inset 0 0 18px #000;overflow:hidden}
+.ht-hero{position:absolute;left:${C}px;top:${C}px;width:104px;height:104px;margin:-52px;border-radius:50%;border:3px solid #d9a84e;background:radial-gradient(circle at 40% 35%,#4a6a5a,#0c1d22);box-shadow:0 0 30px #d9a84e66,inset 0 0 18px #000;overflow:hidden}
 .ht-hero svg{width:100%;height:100%;display:block}
-html body #heroTreeDialog .ht-node{position:absolute;width:58px;height:58px;margin:-29px 0 0 -29px;padding:0!important;display:grid;place-items:center;border-radius:50%!important;border:2px solid #7a6136!important;background:radial-gradient(circle at 40% 35%,#3a2e1c,#120e08)!important;box-shadow:0 3px 8px #000a!important;color:#f6e7c4;cursor:pointer;filter:none!important;transition:box-shadow .2s,border-color .2s}
-html body #heroTreeDialog .ht-node.on{border-color:var(--c)!important;box-shadow:0 0 16px color-mix(in srgb,var(--c) 60%,transparent),0 3px 8px #000a!important}
-html body #heroTreeDialog .ht-node.ready{border-color:#ffcf6a!important;animation:ht-ready 1.6s ease-in-out infinite}
-@keyframes ht-ready{50%{box-shadow:0 0 18px #ffcf6aaa,0 3px 8px #000a}}
+/* Вид «Мандала трёх путей» (вариант 7 из variants/hero-tree-variants.html): ячейка — ромб (.ht-shape), ранги — точки над названием. */
+html body #heroTreeDialog .ht-node{position:absolute;width:58px;height:58px;margin:-29px 0 0 -29px;padding:0!important;display:grid;place-items:center;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:#f6e7c4;cursor:pointer;filter:none!important}
+html body #heroTreeDialog .ht-node:hover .ht-shape{filter:brightness(1.35)}
+html body #heroTreeDialog .ht-node.ready .ht-shape{animation:ht-ready 1.6s ease-in-out infinite}
+@keyframes ht-ready{50%{filter:drop-shadow(0 0 7px #ffcf6acc)}}
 html body #heroTreeDialog .ht-node.locked{opacity:.45}
-html body #heroTreeDialog .ht-node.selected{outline:2px solid #fff6;outline-offset:5px}
+html body #heroTreeDialog .ht-node.locked .ht-icon img{filter:grayscale(1)}
+html body #heroTreeDialog .ht-node:not(.on):not(.locked) .ht-icon img{opacity:.75}
+html body #heroTreeDialog .ht-node.selected .ht-shape{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 7px #fffa)}
 .ht-view.editing .ht-node{cursor:move!important}
-.ht-ring{position:absolute;inset:-7px;width:calc(100% + 14px);height:calc(100% + 14px);rotate:-90deg;pointer-events:none}
-.ht-icon{font-size:25px;line-height:1;pointer-events:none}.ht-icon img{width:34px;height:34px;object-fit:contain}
-.ht-lbl{position:absolute;top:100%;left:50%;translate:-50% 0;margin-top:9px;white-space:nowrap;font-size:11px;font-weight:700;color:#f0e2c0;line-height:1.25;text-align:center;text-shadow:0 1px 3px #000,0 0 6px #000;pointer-events:none}
-.ht-lbl i{display:block;font-style:normal;font-size:10px;color:#ffcf6a}
-.ht-lock{position:absolute;right:-6px;top:-6px;font-size:13px;pointer-events:none}
+.ht-shape{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px;overflow:visible;pointer-events:none}
+.ht-icon{position:relative;font-size:22px;line-height:1;pointer-events:none}.ht-icon img{display:block;width:36px;height:36px;object-fit:cover;border-radius:50%}
+.ht-lbl{position:absolute;top:100%;left:50%;translate:-50% 0;margin-top:10px;white-space:nowrap;font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#f2e2b8;line-height:1.25;text-align:center;text-shadow:0 0 3px #0d0a12,0 1px 2px #0d0a12,0 0 6px #000;pointer-events:none}
+.ht-pips{display:flex;justify-content:center;gap:5px;margin-bottom:4px}
+.ht-pips i{width:6px;height:6px;border-radius:50%;background:#3a3024}
+.ht-pips i.on{background:var(--c);box-shadow:0 0 4px var(--c)}
+.ht-lock{position:absolute;right:-10px;top:-8px;font-size:12px;pointer-events:none}
 .ht-panel{padding:14px;border-radius:14px;background:#061214cc;border:1px solid #7fe6c222;overflow:auto;max-height:min(66dvh,640px)}
 .ht-panel h3{margin:0 0 4px;font-size:17px;color:#f6e7c4;display:flex;align-items:center;gap:8px}
 .ht-panel h3 img{display:block;width:26px;height:26px;object-fit:contain}
@@ -153,20 +158,42 @@ function zoomAt(factor,mx,my){const s=clamp(view.s*factor,.25,2.5);view.x=mx-(mx
 function iconHtml(icon){return /^(assets\/|https?:)/.test(icon)?`<img src="${esc(icon)}" alt="">`:esc(icon);}
 
 function draw(){
- const ring=(node,rank,color)=>{const r=33,c=2*Math.PI*r,f=rank/node.maxRank;return `<svg class="ht-ring" viewBox="0 0 74 74"><circle cx="37" cy="37" r="${r}" fill="none" stroke="#7a613644" stroke-width="3"/>${f?`<circle cx="37" cy="37" r="${r}" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-dasharray="${c*f} ${c}"/>`:''}</svg>`;};
- let svg='<defs><filter id="htGlow"><feGaussianBlur stdDeviation="3"/></filter></defs>';
- for(let k=1;k<=ORBITS;k++){const r=orbitRadius(k);svg+=`<circle cx="${C}" cy="${C}" r="${r}" fill="none" stroke="#d9a84e" stroke-opacity="${(.3-k*.018).toFixed(3)}" stroke-width="1.5" ${k>1?'stroke-dasharray="5 8"':''}/><text x="${C}" y="${C-r-7}" text-anchor="middle" fill="#d9a84e" fill-opacity=".55" font-size="12" font-weight="800" letter-spacing="2" font-family="Manrope,sans-serif">${ROMAN[k-1]}</text>`;}
+ // Вид «Мандала трёх путей»: секторы ветвей, золотые кольца с точками, венец лепестков по краю, лотос вокруг героя.
+ const at=(r,a)=>{const t=a*Math.PI/180;return {x:(C+Math.cos(t)*r).toFixed(1),y:(C+Math.sin(t)*r).toFixed(1)};};
+ const RM=orbitRadius(ORBITS)+60,half=180/Math.max(1,tree.branches.length);
+ // Направление ветви — угол её ячейки на первой орбите, иначе среднее направление её ячеек.
+ const branchAngle=branch=>{const own=tree.nodes.filter(n=>n.branch===branch.id),first=own.find(n=>n.orbit===1);if(first)return first.angle;
+  return Math.atan2(own.reduce((s,n)=>s+Math.sin(n.angle*Math.PI/180),0),own.reduce((s,n)=>s+Math.cos(n.angle*Math.PI/180),0))*180/Math.PI;};
+ let svg='<defs><filter id="htGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="4"/></filter>';
+ tree.branches.forEach((b,i)=>{svg+=`<radialGradient id="htSector${i}" gradientUnits="userSpaceOnUse" cx="${C}" cy="${C}" r="${RM}"><stop offset="0" stop-color="${b.color}" stop-opacity="0"/><stop offset=".25" stop-color="${b.color}" stop-opacity=".15"/><stop offset=".7" stop-color="${b.color}" stop-opacity=".07"/><stop offset="1" stop-color="${b.color}" stop-opacity="0"/></radialGradient>`;});
+ svg+='</defs>';
+ tree.branches.forEach((b,i)=>{const a=branchAngle(b),p1=at(RM,a-half),p2=at(RM,a+half),q1=at(70,a-half);
+  svg+=`<path d="M${C} ${C}L${p1.x} ${p1.y}A${RM} ${RM} 0 ${half*2>180?1:0} 1 ${p2.x} ${p2.y}Z" fill="url(#htSector${i})"/><line x1="${q1.x}" y1="${q1.y}" x2="${p1.x}" y2="${p1.y}" stroke="#d9a84e" stroke-opacity=".35" stroke-dasharray="3 8"/>`;});
+ for(let k=1;k<=ORBITS;k++){const r=orbitRadius(k);
+  svg+=`<circle cx="${C}" cy="${C}" r="${r}" fill="none" stroke="#d9a84e" stroke-opacity="${(.32-k*.014).toFixed(3)}" stroke-width="1.2"/>`;
+  if(k%3===0){svg+=`<circle cx="${C}" cy="${C}" r="${r-5}" fill="none" stroke="#d9a84e" stroke-opacity=".14" stroke-width=".8"/><circle cx="${C}" cy="${C}" r="${r+5}" fill="none" stroke="#d9a84e" stroke-opacity=".14" stroke-width=".8"/>`;
+   for(let i=0;i<24;i++){const p=at(r,i*15);svg+=`<circle cx="${p.x}" cy="${p.y}" r="2.2" fill="#d9a84e" fill-opacity=".45"/>`;}}
+  svg+=`<text x="${C}" y="${C-r-8}" text-anchor="middle" fill="#d9a84e" fill-opacity=".45" font-size="12" font-weight="800" letter-spacing="2" font-family="Manrope,sans-serif">${ROMAN[k-1]}</text>`;}
+ for(let i=0;i<72;i++){const p=at(RM,i*5);svg+=`<ellipse cx="${p.x}" cy="${p.y}" rx="13" ry="5" transform="rotate(${i*5} ${p.x} ${p.y})" fill="none" stroke="#d9a84e" stroke-opacity=".3"/>`;}
+ const petal=(a,r,w)=>{const p1=at(r*.62,a-w),p2=at(r,a),p3=at(r*.62,a+w);return `M${C} ${C}Q${p1.x} ${p1.y} ${p2.x} ${p2.y}Q${p3.x} ${p3.y} ${C} ${C}Z`;};
+ for(let i=0;i<12;i++)svg+=`<path d="${petal(i*30,125,16)}" fill="#d9a84e" fill-opacity=".12" stroke="#d9a84e" stroke-opacity=".55"/>`;
+ for(let i=0;i<12;i++)svg+=`<path d="${petal(15+i*30,96,13)}" fill="${tree.branches[i%tree.branches.length].color}" fill-opacity=".18" stroke="#d9a84e" stroke-opacity=".35"/>`;
+ // Связи: изученная — цветом ветви со свечением, доступная — золотая, закрытая — бледная.
  for(const node of tree.nodes){
-  const to=pos(node),color=branchOf(node).color,lit=rankOf(node)>0;
+  const to=pos(node),color=branchOf(node).color,lit=rankOf(node)>0,open=!lit&&requirementState(node).met,dash=node.requireMode==='any'?' stroke-dasharray="6 6"':'';
   const sources=node.requires.length?node.requires.map(id=>pos(nodeById(id))):node.orbit===1?[{x:C,y:C}]:[];
-  for(const from of sources)svg+=lit?`<line x1="${from.x}" y1="${from.y}" x2="${to.x}" y2="${to.y}" stroke="${color}" stroke-width="7" opacity=".55" filter="url(#htGlow)"/><line x1="${from.x}" y1="${from.y}" x2="${to.x}" y2="${to.y}" stroke="#ffe7a8" stroke-width="2.5"/>`
-   :`<line x1="${from.x}" y1="${from.y}" x2="${to.x}" y2="${to.y}" stroke="#7a6136" stroke-width="2" ${node.requireMode==='any'?'stroke-dasharray="6 6"':''}/>`;
+  for(const from of sources){const xy=`x1="${from.x}" y1="${from.y}" x2="${to.x}" y2="${to.y}"`;
+   svg+=lit?`<line ${xy} stroke="${color}" stroke-width="7" opacity=".45" filter="url(#htGlow)"/><line ${xy} stroke="${color}" stroke-width="3"/>`
+    :`<line ${xy} stroke="#d9a84e" stroke-opacity="${open?.5:.13}" stroke-width="${open?1.5:1.2}"${dash}/>`;}
  }
  lines.innerHTML=svg;
+ const dia=r=>`0,${-r} ${r},0 0,${r} ${-r},0`;
+ const shape=(rank,color,ready)=>`<svg class="ht-shape" viewBox="-42 -42 84 84">${rank?`<polygon points="${dia(38)}" fill="${color}" opacity=".4" filter="url(#htGlow)"/>`:''}<polygon points="${dia(33)}" fill="#17121c" stroke="${rank?color:ready?'#d9a84e':'#d9a84e55'}" stroke-width="${rank?2.4:1.6}"/>${rank?`<polygon points="${dia(28)}" fill="${color}" opacity=".22"/>`:''}<circle r="20.5" fill="#0d0a12"/></svg>`;
  nodesLayer.innerHTML=tree.nodes.map(node=>{
   const p=pos(node),rank=rankOf(node),color=branchOf(node).color,req=requirementState(node),state=learnState(node);
   const cls=['ht-node',rank?'on':'',!req.met&&!rank?'locked':'',state.ok&&!editing?'ready':'',node.id===selected?'selected':''].join(' ');
-  return `<button type="button" class="${cls}" data-id="${esc(node.id)}" style="left:${p.x}px;top:${p.y}px;--c:${color}" aria-label="${esc(node.name)} ${rank} из ${node.maxRank}">${ring(node,rank,color)}<span class="ht-icon">${iconHtml(node.icon)}</span><span class="ht-lbl">${esc(node.name)}<i>${rank} / ${node.maxRank}</i></span>${!req.met&&!rank?'<span class="ht-lock">🔒</span>':''}</button>`;
+  const pips=Array.from({length:node.maxRank},(_,i)=>`<i${i<rank?' class="on"':''}></i>`).join('');
+  return `<button type="button" class="${cls}" data-id="${esc(node.id)}" style="left:${p.x}px;top:${p.y}px;--c:${color}" aria-label="${esc(node.name)} ${rank} из ${node.maxRank}">${shape(rank,color,req.met)}<span class="ht-icon">${iconHtml(node.icon)}</span><span class="ht-lbl"><b class="ht-pips">${pips}</b>${esc(node.name)}</span>${!req.met&&!rank?'<span class="ht-lock">🔒</span>':''}</button>`;
  }).join('');
  $q('.ht-points').innerHTML=`${HERO_POINT_ICON}Очки прокачки: ${heroPoints}<small>вложено в героя: ${spent()}</small>`;
  viewport.classList.toggle('editing',editing);

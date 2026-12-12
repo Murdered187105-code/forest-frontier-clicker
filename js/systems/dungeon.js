@@ -1,5 +1,5 @@
 // Подземелья: этажи. На каждом этаже — карта с развилками: клетки со случайными боссами обычного мира
-// (бой за «Ключ подземелья», сундук с 1 предметом и 20% шансом на самоцвет) ведут к боссу этажа одной из
+// (бой за «Ключ подземелья», сундук с 1 предметом, 20% шансом на самоцвет и 10% — на душу босса) ведут к боссу этажа одной из
 // четырёх стихий (бой за «Ключ в неизведанное», большой сундук и душа босса). Пройденный босс этажа открывает следующий этаж.
 // На каждый бой 3 попытки по 60 с; здоровье противника между попытками сохраняется, мана и навыки — обновляются.
 // Бой идёт на той же арене, что и лес: состояние леса откладывается при входе и возвращается при выходе.
@@ -7,17 +7,22 @@
 const DUNGEON_KEY='forest-frontier-dungeon-v1';
 // REPLAY_PRICE и поле replayKeys — цена и запас «Ключа подземелья» (раньше «Ключ былых врат»; имя поля сохранено ради старых сохранений).
 const UNLOCK_LEVEL=10,ATTEMPTS=3,ATTEMPT_MS=60000,REPLAY_PRICE=25,BOSS_CHEST_ITEMS=3;
-const FLOOR_BOSS_HP=5,MOB_CHEST_ITEMS=1,MOB_GEM_CHANCE=.2;
+// MOB_SOUL_CHANCE — шанс души босса в сундуке босса мира (у босса этажа душа выпадает всегда).
+const FLOOR_BOSS_HP=5,MOB_CHEST_ITEMS=1,MOB_GEM_CHANCE=.2,MOB_SOUL_CHANCE=.1;
 // Алмазы в сундуке [от, до]: у босса мира (клетка карты) и у босса этажа.
 const MOB_CHEST_DIAMONDS=[2,5],BOSS_CHEST_DIAMONDS=[25,50],DIAMOND_COLOR='#5fd8ff';
-// Здоровье в подземелье. Обычные враги (боссы мира на клетках карты) идут одной прогрессией на всё подземелье:
-// первый — MOB_HP_BASE, каждый следующий на 10% больше предыдущего (state.mobKills — сколько их уже убито).
-// Боссы этажей в прогрессии не участвуют: у босса в FLOOR_BOSS_HP раз больше здоровья, чем у последнего убитого
-// обычного врага (если никого ещё не убили — чем у первого). Числа хранятся как мантисса + порядок, как у леса.
+// Здоровье в подземелье растёт по шагам карты, а не по числу убитых врагов. Шаги идут подряд через все этажи:
+// шаг 1 первого этажа — MOB_HP_BASE, каждый следующий шаг на 10% больше (на этаже шаги 1…7, затем шаг 1 следующего этажа).
+// Босс этажа — в FLOOR_BOSS_HP раз крепче врага последнего (7-го) шага своего этажа. Числа — мантисса + порядок, как у леса.
 const MOB_HP_BASE=1000,MOB_HP_GROWTH=1.1;
-function healthLog(boss,kills=state.mobKills||0){return Math.log10(MOB_HP_BASE)+Math.log10(MOB_HP_GROWTH)*(boss?Math.max(0,kills-1):kills)+(boss?Math.log10(FLOOR_BOSS_HP):0);}
+const mobSteps=()=>MAP_WIDTHS.length-2;// шагов с обычными врагами на этаже (без входа и босса)
+// Номер шага с начала подземелья, считая с 0: этаж floor (с 1), шаг карты layer (1…7).
+function stepIndex(floor,layer){return (Math.max(1,floor)-1)*mobSteps()+Math.max(0,Math.min(mobSteps(),layer)-1);}
+function healthLog(boss,step){return Math.log10(MOB_HP_BASE)+Math.log10(MOB_HP_GROWTH)*step+(boss?Math.log10(FLOOR_BOSS_HP):0);}
+// Здоровье противника клетки карты текущего этажа (босс этажа считается от последнего шага этажа).
+function nodeHealthLog(node){const boss=node.kind==='boss';return healthLog(boss,stepIndex(state.cleared+1,boss?mobSteps():node.layer));}
 function splitHealth(log){const exp=Math.max(0,Math.floor(log)-14);return {m:Math.round(10**(log-exp)),exp};}
-function healthBig(boss){const {m,exp}=splitHealth(healthLog(boss));return Big.of(m,exp);}
+function healthBig(log){const {m,exp}=splitHealth(log);return Big.of(m,exp);}
 const runBig=(value,run)=>Big.of(value,run?.hpExp||0);
 // Карта этажа: число клеток в каждом шаге. 0 — вход, последний — босс этажа; самый длинный путь — 8 клеток.
 const MAP_WIDTHS=[1,3,4,3,4,3,4,3,1],MAP_W=760,MAP_H=320;
@@ -79,7 +84,7 @@ function load(){
    run.used=r.used;
    if(r.hpScale===6){Object.assign(run,{maxHp:r.maxHp,hp:r.hp,hpExp:r.hpExp||0,hpScale:6});if(Number.isFinite(r.maxArmor)&&Number.isFinite(r.armor)){run.maxArmor=r.maxArmor;run.armor=Math.min(r.armor,r.maxArmor);}}
    else{// бой начат при старой формуле здоровья: переносим долю оставшегося здоровья и брони на новую
-    const {m,exp}=splitHealth(healthLog(!mob,next.mobKills));Object.assign(run,{maxHp:m,hp:Math.max(1,Math.round(m*r.hp/r.maxHp)),hpExp:exp,hpScale:6});
+    const {m,exp}=splitHealth(healthLog(!mob,stepIndex(r.level,mob?1:mobSteps())));Object.assign(run,{maxHp:m,hp:Math.max(1,Math.round(m*r.hp/r.maxHp)),hpExp:exp,hpScale:6});
     run.maxArmor=armorOf(run);run.armor=Number.isFinite(r.maxArmor)&&r.maxArmor>0&&Number.isFinite(r.armor)?Math.round(run.maxArmor*Math.min(1,r.armor/r.maxArmor)):r.hp>=r.maxHp?run.maxArmor:0;}
    next.run=run;
   }
@@ -157,6 +162,31 @@ style.textContent=`
 .dungeon-entry.blocked,.dungeon-entry.blocked:hover{filter:grayscale(.85) brightness(.55);box-shadow:inset 0 0 12px #0008;cursor:not-allowed}
 .dungeon-entry b{display:grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#a77bff;color:#140b22;font-size:10px}
 @media(max-width:760px){.dungeon-entry span{display:none}.dungeon-entry{padding:0 9px;left:calc(100% + 10px)}}
+/* Во время боя в подземелье кнопки слева (экипировка, инвентарь, кузница и т. д.) заблокированы — кроме «Настроек». */
+body.dg-fight-lock .feature-button:not(.settings-button){opacity:.38;filter:grayscale(.85);cursor:not-allowed}
+body.dg-fight-lock .feature-button:not(.settings-button) .feature-label{display:none}
+/* Кнопка входа «Подземелья» — картинка assets/dungeon-button.webp с анимацией «Живая туманность» (вариант 4 из
+   variants/dungeon-button-variants.html): внутри капсулы клубится туман, из врат поднимаются искры. Класс .art — пока герой
+   в лесу; внутри подземелья кнопка «В приключение» остаётся прежней. Размеры эффектов — в долях высоты кнопки (cqh). */
+.dungeon-entry.art{height:56px;width:auto;aspect-ratio:453/160;padding:0;gap:0;border:0;outline:0;border-radius:0;background:none;box-shadow:none;container-type:size;transition:filter .2s,translate .15s}
+.dungeon-entry.art:hover{box-shadow:none;filter:brightness(1.12) drop-shadow(0 0 6px #a77bff88);translate:0 -1px}
+.dungeon-entry.art:active{translate:0 1px}
+/* «В приключение» в подземелье — картинка assets/adventure-button.webp (760×237, со свечением по краям) */
+.dungeon-entry.art.adv{aspect-ratio:760/237}
+/* У картинки подземелья поля вокруг рамки шире, поэтому кнопка выше: видимые рамки обеих кнопок одного размера (~165×45 px) */
+.dungeon-entry.art:not(.adv){height:63px}
+.dungeon-entry.art.adv:hover{filter:brightness(1.12) drop-shadow(0 0 6px #7dff5a88)}
+.dungeon-entry.art.adv.blocked,.dungeon-entry.art.adv.blocked:hover{filter:grayscale(.85) brightness(.55);translate:none;cursor:not-allowed}
+.dungeon-entry.art .dg-btn-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.dungeon-entry.art i{position:absolute;pointer-events:none}
+.dungeon-entry.art .dg-btn-fog{left:5.2%;top:18%;width:89.6%;height:64%;border-radius:999px;overflow:hidden}
+.dungeon-entry.art .dg-btn-fog::before{content:'';position:absolute;inset:-30%;background:radial-gradient(ellipse 30% 40% at 30% 60%,#8a4dff55,transparent 70%),radial-gradient(ellipse 25% 35% at 70% 40%,#5a6dff44,transparent 70%),radial-gradient(ellipse 22% 30% at 50% 80%,#c06bff40,transparent 70%);mix-blend-mode:screen;animation:dg-btn-fog 9s ease-in-out infinite alternate}
+@keyframes dg-btn-fog{to{transform:translate(12%,-6%) rotate(8deg) scale(1.1)}}
+.dungeon-entry.art .dg-btn-fog i{width:2.6cqh;height:2.6cqh;border-radius:50%;background:radial-gradient(circle,#fff,#c9a6ff 45%,transparent 70%);opacity:0;animation:dg-btn-mote var(--d,2.6s) linear infinite;animation-delay:var(--dl,0s)}
+@keyframes dg-btn-mote{0%{opacity:0;transform:translate(0,0)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx,4cqh),-34cqh)}}
+.dungeon-entry.art b{position:absolute;right:2.5%;top:6%;z-index:2;min-width:18px;height:18px;padding:0 5px;border-radius:99px;font-weight:900;box-shadow:0 0 0 2px #140b22,0 0 8px #a77bff}
+@media(max-width:760px){.dungeon-entry.art{height:44px;padding:0;left:calc(100% + 8px)}.dungeon-entry.art:not(.adv){height:49.5px}}
+@media (prefers-reduced-motion:reduce){.dungeon-entry.art .dg-btn-fog::before,.dungeon-entry.art .dg-btn-fog i{animation:none}}
 #arena.in-dungeon{background:#07050c}
 .dungeon-scene{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 .dungeon-scene svg{position:absolute;inset:0;width:100%;height:100%}
@@ -237,18 +267,32 @@ html.hud-fit #arena.dungeon-fight #monster{width:clamp(255px,calc(var(--hud-h)*.
 .dgm-edge.open{stroke:#e6d6ff;stroke-dasharray:8 6;animation:dgmFlow 1s linear infinite}
 @keyframes dgmFlow{to{stroke-dashoffset:-14}}
 .dgm-col{position:absolute;top:2.5%;translate:-50% 0;font-size:9.5px;letter-spacing:.08em;color:#a99dbf88;pointer-events:none;white-space:nowrap}
-.dungeon-panel button.dgm-node{position:absolute;translate:-50% -50%;width:5.8%;aspect-ratio:44/50;height:auto;padding:0;gap:0;display:grid;place-items:center;border-radius:10px 10px 22px 22px;background:linear-gradient(#3c2c5c,#22183a);border:2px solid #9a7fd0;transition:transform .15s,filter .2s,opacity .2s;--glow:#c9a6ffaa}
-.dungeon-panel button.dgm-node img{width:112%;height:112%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 2px #000a)}
-.dungeon-panel button.dgm-node.boss{width:10%;aspect-ratio:78/86;border-radius:16px 16px 40px 40px;border:3px solid #ffcf6a;background:linear-gradient(#5a2a40,#2a1020);box-shadow:0 0 24px #ff7a4a66}
-.dungeon-panel button.dgm-node.start{width:4.6%;aspect-ratio:1;border-radius:50%;font-size:15px;color:#e6d6ff}
-.dungeon-panel button.dgm-node.available{animation:dgmPulse 1.4s ease-in-out infinite}
-.dungeon-panel button.dgm-node.available:hover{transform:scale(1.15);background:linear-gradient(#4c3a70,#2a1d46)}
-.dungeon-panel button.dgm-node.selected{outline:3px solid #fff;outline-offset:2px}
+/* Клетки боссов — щиты-картинки с прозрачным краем: assets/dungeon-node-mob.webp (босс мира), assets/dungeon-node-boss.webp (босс этажа).
+   Пульс, выбор и «ты здесь» у щитов — свечение по контуру (drop-shadow), а не рамка кнопки. */
+.dungeon-panel button.dgm-node{position:absolute;translate:-50% -50%;width:6.96%;aspect-ratio:317/360;height:auto;padding:0;gap:0;display:grid;place-items:center;border-radius:0;background:url('assets/dungeon-node-mob.webp') center/100% 100% no-repeat;border:0;box-shadow:none;transition:transform .15s,filter .2s,opacity .2s;--glow:#b48cffcc}
+.dungeon-panel button.dgm-node img{width:66.7%;height:66.7%;margin-top:-3.3%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 2px #000a)}
+.dungeon-panel button.dgm-node.boss{width:10%;aspect-ratio:305/360;background-image:url('assets/dungeon-node-boss.webp');--glow:#d8ff5acc}
+.dungeon-panel button.dgm-node.start{width:4.6%;aspect-ratio:1;border-radius:50%;font-size:15px;color:#e6d6ff;background:linear-gradient(#3c2c5c,#22183a);border:2px solid #9a7fd0;--glow:#c9a6ffaa}
+.dungeon-panel button.dgm-node.available{animation:dgmShieldPulse 1.4s ease-in-out infinite}
+.dungeon-panel button.dgm-node.start.available{animation-name:dgmPulse}
+.dungeon-panel button.dgm-node.available:hover{transform:scale(1.15)}
+/* Общее «.dungeon-panel button:hover» заливает фон сплошным цветом — у клеток карты фон при наведении остаётся своим. */
+.dungeon-panel button.dgm-node:hover:not(:disabled){background:url('assets/dungeon-node-mob.webp') center/100% 100% no-repeat}
+.dungeon-panel button.dgm-node.boss:hover:not(:disabled){background-image:url('assets/dungeon-node-boss.webp')}
+.dungeon-panel button.dgm-node.boss img{width:80%;height:80%;margin-top:-4%}
+.dungeon-panel button.dgm-node.start:hover:not(:disabled){background:linear-gradient(#3c2c5c,#22183a)}
+.dungeon-panel button.dgm-node.start.available:hover:not(:disabled){background:linear-gradient(#4c3a70,#2a1d46)}
+.dungeon-panel button.dgm-node.selected{animation:none;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 9px #ffffffb0)}
+.dungeon-panel button.dgm-node.start.selected{filter:none;outline:3px solid #fff;outline-offset:2px}
 .dungeon-panel button.dgm-node.locked{opacity:.55;filter:grayscale(.75) brightness(.75);cursor:default}
 .dungeon-panel button.dgm-node.done{filter:grayscale(.2) brightness(.85);cursor:default}
-.dungeon-panel button.dgm-node.done::after{content:'✓';position:absolute;right:-4px;bottom:-4px;width:16px;height:16px;border-radius:50%;background:#2f9e57;color:#fff;font:700 11px/16px sans-serif;text-align:center;box-shadow:0 0 0 2px #0008}
-.dungeon-panel button.dgm-node.here{border-color:#fff;box-shadow:0 0 12px #fff8}
+/* Галочка пройденной клетки — на краю щита справа внизу, как у прежней клетки (у щита-картинки прозрачные поля по краям). */
+.dungeon-panel button.dgm-node.done::after{content:'✓';position:absolute;right:4%;bottom:13%;width:16px;height:16px;border-radius:50%;background:#2f9e57;color:#fff;font:700 11px/16px sans-serif;text-align:center;box-shadow:0 0 0 2px #0008}
+.dungeon-panel button.dgm-node.start.done::after{content:none}
+.dungeon-panel button.dgm-node.here{filter:drop-shadow(0 0 7px #ffffffa0)}
+.dungeon-panel button.dgm-node.start.here{filter:none;border-color:#fff;box-shadow:0 0 12px #fff8}
 @keyframes dgmPulse{50%{box-shadow:0 0 0 5px var(--glow),0 0 18px var(--glow)}}
+@keyframes dgmShieldPulse{50%{filter:drop-shadow(0 0 5px var(--glow)) drop-shadow(0 0 12px var(--glow)) brightness(1.15)}}
 @media (prefers-reduced-motion:reduce){.dungeon-panel button.dgm-node.available,.dgm-edge.open{animation:none}}
 .dgm-pick{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:6px}
 .dgm-pick .dg-boss-card{margin:0}
@@ -305,12 +349,32 @@ html.hud-fit #arena.dungeon-fight #monster{width:clamp(255px,calc(var(--hud-h)*.
 .dg-reward small{font-size:10px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--c)}
 .dg-reward strong{font-size:11.5px;line-height:1.2;color:#fff}
 @keyframes dg-reward{from{opacity:0;transform:translateY(14px) scale(.8)}}
-.boss-soul-fly{position:absolute;left:0;top:0;z-index:40;width:52px;height:52px;pointer-events:none;filter:drop-shadow(0 0 10px #ff3030)}
+.boss-soul-fly{position:absolute;left:0;top:0;z-index:40;width:52px;height:52px;pointer-events:none}
+.boss-soul-fly>img{position:absolute;inset:0;width:52px;height:52px;filter:drop-shadow(0 0 10px #ff3030)}
+/* «Кровавое затмение» (вариант 1 из variants/boss-soul-variants.html): рунный круг за зависшей душой, волны и вспышка
+   при выпадении, угли (canvas .boss-soul-fx); карточка «Душа босса» — .dg-rare с вращающейся кромкой и меткой «РЕДКОЕ». */
+.boss-soul-sigil{position:absolute;left:-44px;top:-44px;width:140px;height:140px;opacity:0;pointer-events:none}
+.boss-soul-fx{position:absolute;inset:0;width:100%;height:100%;z-index:39;pointer-events:none}
+.boss-soul-flash{position:absolute;inset:0;z-index:38;pointer-events:none;opacity:0;background:radial-gradient(circle at var(--x) var(--y),#ff3a3a66,#ff000022 40%,#0000 70%)}
+.dg-reward.dg-rare{isolation:isolate;overflow:hidden;border-color:transparent;padding-top:19px}
+.dg-reward.dg-rare::before{content:'';position:absolute;inset:-60%;z-index:-2;background:conic-gradient(from 0deg,#ff2a2a,#2a0008 25%,#ff8a6a 50%,#2a0008 75%,#ff2a2a);animation:dg-rare-spin 2.2s linear infinite}
+.dg-reward.dg-rare::after{content:'';position:absolute;inset:2px;z-index:-1;border-radius:10px;background:radial-gradient(circle at 50% 38%,#4a0812,#0c0716 70%)}
+.dg-reward.dg-rare img{animation:dg-rare-throb 1.4s ease-in-out infinite}
+.dg-reward .dg-rare-tag{position:absolute;top:0;left:50%;translate:-50% 0;padding:1px 7px;border-radius:0 0 6px 6px;background:#b0101e;font-size:8.5px;font-weight:900;letter-spacing:1.2px;color:#fff;white-space:nowrap}
+.dg-rewards.dg-orbiting .dg-reward.dg-rare.dg-pop{animation:dg-rare-pop .6s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes dg-rare-pop{0%{transform:scale(0)}55%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes dg-rare-spin{to{transform:rotate(360deg)}}
+@keyframes dg-rare-throb{50%{filter:drop-shadow(0 0 14px #ff3030) brightness(1.2)}}
 `;
 document.head.append(style);
 
 const GATE_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V10a8 8 0 0 1 16 0v11Z"/><path d="M12 4v17M7 21v-9M17 21v-9"/><circle cx="12" cy="14" r="1.6" fill="currentColor"/></svg>';
-const TREE_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 5 11h4l-4 6h14l-4-6h4Z"/><path d="M12 17v5"/></svg>';
+// Кнопка «Подземелья» в лесу: картинка с туманом и искрами из врат (стили — .dungeon-entry.art). Позиции искр заданы один раз,
+// чтобы разметка кнопки не менялась и анимация не перезапускалась при каждом updateToggle.
+const ADVENTURE_BUTTON_ART='<img class="dg-btn-art" src="assets/adventure-button.webp" alt="">',
+DUNGEON_BUTTON_ART='<img class="dg-btn-art" src="assets/dungeon-button.webp" alt=""><i class="dg-btn-fog" aria-hidden="true">'
+ +[[16,72,2.6,0,3],[13,66,3.1,.7,-4],[22,76,2.2,1.4,6],[19,64,2.9,2.1,1],[14,78,3.4,.4,7],[24,68,2.4,1.8,-2],[17,80,2.8,2.6,4],[21,62,3.2,1.1,-5],[15,70,2.5,2.9,8]]
+  .map(([x,y,d,dl,dx])=>`<i style="left:${x}%;top:${y}%;--d:${d}s;--dl:-${dl}s;--dx:${dx}cqh"></i>`).join('')+'</i>';
 const toggle=document.createElement('button');toggle.type='button';toggle.id='dungeonToggle';toggle.className='dungeon-entry';
 document.querySelector('.stage-circles').append(toggle);
 const arena=$('arena');
@@ -320,7 +384,7 @@ const info=document.createElement('span');info.className='dungeon-info';info.hid
 const redWallet=document.createElement('div');redWallet.className='soul-wallet boss-soul-wallet';redWallet.setAttribute('aria-label','Души боссов');redWallet.hidden=true;
 redWallet.innerHTML='<span class="soul-wallet-icon" aria-hidden="true"><img src="assets/soul-boss.svg" alt=""></span><div><span class="soul-wallet-label">ДУШИ БОССОВ</span><b id="bossSouls">0</b></div>';
 $('soulWallet').after(redWallet);
-function placeRedWallet(){const w=$('soulWallet');redWallet.style.top=w.offsetTop+w.offsetHeight+10+'px';redWallet.style.right=getComputedStyle(w).right;}
+function placeRedWallet(){const w=$('soulWallet');redWallet.style.top=w.offsetTop+w.offsetHeight+8+'px';redWallet.style.right=getComputedStyle(w).right;}
 new ResizeObserver(placeRedWallet).observe($('soulWallet'));addEventListener('resize',placeRedWallet);
 // Вторая рамка полоски здоровья — с острыми шипами, показывается только в бою подземелья.
 document.querySelector('.hp-metal-frame').insertAdjacentHTML('afterbegin',`<svg class="hp-dungeon-frame" viewBox="0 0 1160 120" preserveAspectRatio="none" aria-hidden="true"><defs>
@@ -472,7 +536,8 @@ function updateToggle(){
  const inside=mode!=='off',ready=state.keys+(state.chest?1:0)+(state.run?1:0);
  toggle.hidden=!inside&&!unlocked();
  toggle.classList.toggle('in-forest-return',inside);
- const html=inside?TREE_ICON+'<span>В приключение</span>':GATE_ICON+'<span>Подземелья</span>'+(ready?`<b>${ready}</b>`:'');
+ toggle.classList.toggle('art',true);toggle.classList.toggle('adv',inside);
+ const html=inside?ADVENTURE_BUTTON_ART:DUNGEON_BUTTON_ART+(ready?`<b>${ready}</b>`:'');
  if(toggle.dataset.view!==html){toggle.innerHTML=html;toggle.dataset.view=html;}
  // Во время боя с боссом выход в приключение закрыт: сначала победить или покинуть зал (кнопка «Покинуть зал»).
  const blocked=mode==='fight';toggle.classList.toggle('blocked',blocked);toggle.setAttribute('aria-disabled',String(blocked));
@@ -596,7 +661,7 @@ function tick(){
 
 // Мана, перезарядки и время действия навыков в приключении откладываются при входе в подземелье и возвращаются при выходе
 // такими же (оставшееся время не тикает, пока ты в подземелье). Каждая попытка боя с боссом начинается с полной маной и без перезарядок.
-const timedSkills=()=>[window.rageApi?.timers,window.phantomApi?.timers,window.cutApi?.timers,window.sniperApi?.timers,window.hunterMarkApi?.timers,window.thiefApi?.timers,window.stormCloudApi?.timers].filter(Boolean);
+const timedSkills=()=>[window.rageApi?.timers,window.phantomApi?.timers,window.cutApi?.timers,window.sniperApi?.timers,window.hunterMarkApi?.timers,window.thiefApi?.timers,window.stormCloudApi?.timers,window.thornspikeApi?.timers].filter(Boolean);
 function captureTimers(){
  const now=Date.now(),rel=t=>Math.max(0,(Number(t)||0)-now);
  return {mana,core:[powerReadyAt,rapidReadyAt,aimReadyAt,cooldownUntil].map(rel),burn:(window.manaBurnFx?.snapshot?.()||[]).map(rel),
@@ -621,6 +686,22 @@ function toggleNotice(text){
  const r=toggle.getBoundingClientRect(),note=document.createElement('div');note.className='dg-toggle-notice';note.textContent=text;note.setAttribute('role','status');
  note.style.left=r.left+r.width/2+'px';note.style.top=r.bottom+8+'px';document.body.append(note);setTimeout(()=>note.remove(),2600);
 }
+// Бой в подземелье: кнопки слева (все .feature-button, кроме «Настроек») не открывают свои окна. Нажатие перехватывается
+// до обработчиков кнопок (в том числе вызовы .click() из кода); затемнение — класс body.dg-fight-lock.
+const FIGHT_LOCK_TEXT='Во время боя в подземелье это недоступно';
+const fightLocked=button=>mode==='fight'&&!!button&&!button.classList.contains('settings-button');
+document.addEventListener('click',e=>{
+ const button=e.target.closest?.('.feature-button');if(!fightLocked(button))return;
+ e.preventDefault();e.stopImmediatePropagation();
+ document.querySelector('.dg-toggle-notice')?.remove();
+ const r=button.getBoundingClientRect(),note=document.createElement('div');note.className='dg-toggle-notice';note.textContent=FIGHT_LOCK_TEXT;note.setAttribute('role','status');
+ note.style.left=r.right+8+130+'px';note.style.top=r.top+r.height/2-16+'px';document.body.append(note);setTimeout(()=>note.remove(),2600);
+},true);
+setInterval(()=>{
+ const on=mode==='fight';if(document.body.classList.contains('dg-fight-lock')===on)return;
+ document.body.classList.toggle('dg-fight-lock',on);
+ document.querySelectorAll('.feature-button:not(.settings-button)').forEach(b=>{if(on)b.setAttribute('aria-disabled','true');else b.removeAttribute('aria-disabled');});
+},250);
 // Пока враг погибает и следующий ещё не появился, вход откладывается и происходит сам, как только враг появится.
 let enterWait=null;
 function enter(){
@@ -705,7 +786,7 @@ function renderGatePanel(){
   if(node){
    const boss=node.kind==='boss',foe=boss?bossById(map.bossId):mobById(node.mob);
    const have=boss?state.keys:state.replayKeys,keyName=boss?'Ключ в неизведанное':'Ключ подземелья';
-   const hpPick=healthBig(boss);
+   const hpPick=healthBig(nodeHealthLog(node));
    html+=`<div class="dgm-pick">${bossCard(foe,`Здоровье: ${fmt(hpPick)} · броня: ${fmt(hpPick.mul(boss?ARMOR_SHARE_FLOOR:ARMOR_SHARE_MOB))}`)}<button class="dg-primary" data-a="fight" ${have?'':'disabled'} title="${have?'Потратить':'Нужен'} «${keyName}»"><img src="assets/${boss?'key-unknown':'key-dungeon'}.webp" alt="">В бой</button></div>`;
   }
   const kp=keyPrice(),canKey=state.keys<MAX_UNKNOWN_KEYS&&souls>=kp;
@@ -719,7 +800,7 @@ function fmt(n){return formatNumber(n,1);}
 function pickBoss(){const pool=BOSSES.filter(b=>b.id!==state.lastBoss);return pool[Math.floor(Math.random()*pool.length)];}
 // Начинает бой на клетке карты (ключ уже потрачен): босс мира (обычный враг прогрессии) или босс этажа.
 function openFight(node){
- const floor=state.cleared+1,boss=node.kind==='boss',{m:hpMax,exp}=splitHealth(healthLog(boss));
+ const floor=state.cleared+1,boss=node.kind==='boss',{m:hpMax,exp}=splitHealth(nodeHealthLog(node));
  state.run=boss?{level:floor,bossId:floorMap().bossId,maxHp:hpMax,hp:hpMax,hpExp:exp,hpScale:6,used:0}:{level:floor,mob:node.mob,node:node.id,maxHp:hpMax,hp:hpMax,hpExp:exp,hpScale:6,used:0};
  state.run.maxArmor=state.run.armor=armorOf(state.run);
  selectedNode=null;save();
@@ -740,7 +821,7 @@ function startAttempt(){
  mode='fight';locked=true;deadline=0;render();
  const el=foeColors(boss);
  const banner=document.createElement('div');banner.className='dg-banner';banner.style.setProperty('--c',el.color);banner.textContent=`Попытка ${run.used} из ${ATTEMPTS}`;arena.append(banner);
- clearTimeout(bannerTimer);bannerTimer=setTimeout(()=>{banner.remove();if(mode!=='fight')return;locked=false;deadline=Date.now()+ATTEMPT_MS;updateAttackButton();$('message').textContent=boss.name+' ждёт. В бой!';},settings.animations?1100:0);
+ clearTimeout(bannerTimer);bannerTimer=setTimeout(()=>{banner.remove();if(mode!=='fight')return;locked=false;deadline=Date.now()+ATTEMPT_MS+(window.bossTimeBonus?.()??0);updateAttackButton();$('message').textContent=boss.name+' ждёт. В бой!';},settings.animations?1100:0);
  updateAttackButton();
 }
 function endAttempt(reason){
@@ -765,8 +846,8 @@ function onBossKilled(){
  locked=true;deadline=0;mode='victory';
  gainExperience(experienceOf(run));
  if(run.mob){
-  state.mobKills=(state.mobKills||0)+1;// следующий обычный враг подземелья будет на 10% крепче
-  // Босс мира: клетка пройдена, герой встаёт на неё; сундук — 1 предмет и шанс на самоцвет.
+  state.mobKills=(state.mobKills||0)+1;// счётчик убитых боссов мира (на здоровье больше не влияет — оно растёт по шагам карты)
+  // Босс мира: клетка пройдена, герой встаёт на неё; сундук — 1 предмет, шанс на самоцвет и на душу босса.
   const m=state.map;if(m&&m.floor===run.level&&Number.isInteger(run.node)&&!m.visited.includes(run.node)){m.visited.push(run.node);m.current=run.node;}
   state.chest={level:run.level,mob:run.mob};
  }else{
@@ -856,20 +937,21 @@ function openChest(btn){
  }
  const items=[];for(let i=0;i<need;i++){const it=starterWeapon(rollBossItem(mob?MOB_CHEST_RARITY_WEIGHTS:CHEST_RARITY_WEIGHTS));if(it)items.push(it);}
  inventoryItems.push(...items);renderEquipment();persistLoot();
- // Самоцветы для инкрустации (gems.js) — сразу в запас: у босса этажа 1–3 случайных, у босса мира — один камень с шансом MOB_GEM_CHANCE; душа босса — только с босса этажа.
+ // Самоцветы для инкрустации (gems.js) — сразу в запас: у босса этажа 1–3 случайных, у босса мира — один камень с шансом MOB_GEM_CHANCE; душа босса — всегда с босса этажа, с босса мира — с шансом MOB_SOUL_CHANCE.
  const gemsWon=(mob?(Math.random()<MOB_GEM_CHANCE?window.gems?.grantChestGems(1):[]):window.gems?.grantChestGems())||[];
- if(!mob)state.redSouls++;const reward=state.chest;state.chest=null;
+ const soulWon=!mob||Math.random()<MOB_SOUL_CHANCE;
+ if(soulWon)state.redSouls++;const reward=state.chest;state.chest=null;
  save();
  // Алмазы — сразу в кошелёк; значок на карточке — тот же, что на плашке алмазов (градиент берётся оттуда же).
  const [dMin,dMax]=mob?MOB_CHEST_DIAMONDS:BOSS_CHEST_DIAMONDS,diamondsWon=dMin+Math.floor(Math.random()*(dMax-dMin+1));
  addDiamonds(diamondsWon);
  const diamondIcon=(document.querySelector('#diamondWallet svg')?.outerHTML||'💎').replace(/<defs>[\s\S]*?<\/defs>/,'');
  btn.classList.add('open');btn.querySelector('.dg-chest-hint')?.remove();
- if(!mob)flyRedSoul(btn);
- const cards=items.map((it,i)=>`<div class="dg-reward" data-i="${i}" style="--c:${rarityFlashColors[it.rarity]||'#edc77b'};animation-delay:${.15+i*.12}s"><small>${rarityLabel(it.rarity)}</small><img src="${it.image}" alt=""><strong>${it.name}</strong></div>`).join('')
+ if(soulWon)flyRedSoul(btn);
+ const cards=items.map((it,i)=>`<div class="dg-reward" data-i="${i}" style="--c:${itemColor(it)};animation-delay:${.15+i*.12}s"><small>${itemRarityLabel(it)}</small><img src="${it.image}" alt=""><strong>${it.name}</strong></div>`).join('')
   +gemsWon.map(([id,count],i)=>{const g=window.gems.GEMS[id];return `<div class="dg-reward" style="--c:${g.color};animation-delay:${.15+(items.length+i)*.12}s"><small>Самоцвет</small><span class="dg-gem">${window.gems.gemSvg(id)}</span><strong>${g.name}${count>1?' ×'+count:''}</strong></div>`;}).join('')
   +`<div class="dg-reward" style="--c:${DIAMOND_COLOR};animation-delay:${.15+(items.length+gemsWon.length)*.12}s"><small>Валюта</small><span class="dg-diamond">${diamondIcon}</span><strong>Алмазы +${diamondsWon}</strong></div>`
-  +(mob?'':`<div class="dg-reward" style="--c:#ff4a4a;animation-delay:${.15+(items.length+gemsWon.length+1)*.12}s"><small>Валюта</small><img src="assets/soul-boss.svg" alt=""><strong>Душа босса +1</strong></div>`);
+  +(soulWon?`<div class="dg-reward dg-rare" style="--c:#ff4a4a;animation-delay:${.15+(items.length+gemsWon.length+1)*.12}s"><span class="dg-rare-tag">РЕДКОЕ</span><small>Валюта</small><img src="assets/soul-boss.svg" alt=""><strong>Душа босса +1</strong></div>`:'');
  setTimeout(()=>{
   setPanel(`<div class="dg-eyebrow">НАГРАДА · ЭТАЖ ${reward.level}</div><h3>${mob?'Сундук босса мира':'Сундук босса этажа'}</h3><div class="dg-rewards">${cards}</div>
   ${items.length?'<p class="dg-note">Предметы добавлены в инвентарь'+(gemsWon.length?', самоцветы — в запас ювелира в кузнице':'')+', алмазы — в кошелёк.</p>':'<p class="dg-note">Подходящих предметов в игре пока нет. Алмазы добавлены в кошелёк.</p>'}
@@ -880,18 +962,62 @@ function openChest(btn){
  },settings.animations?650:0);
  // Цвета шаров — в порядке карточек: предметы, самоцветы, алмазы, душа босса.
  const orbiting=settings.animations&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
- if(orbiting)chestOrbit(btn,[...items.map(it=>itemColor(it)),...gemsWon.map(([id])=>window.gems.GEMS[id].color),DIAMOND_COLOR,...(mob?[]:['#ff4a4a'])]);
+ if(orbiting)chestOrbit(btn,[...items.map(it=>itemColor(it)),...gemsWon.map(([id])=>window.gems.GEMS[id].color),DIAMOND_COLOR,...(soulWon?['#ff4a4a']:[])]);
  render();
 }
 let redInFlight=0;
+// Полёт души босса из сундука к счётчику. Путь и время прежние: подъём, зависание, полёт (1,3 с после 0,25 с).
+// Вид — «Кровавое затмение» (вариант 1 из variants/boss-soul-variants.html): см. soulEclipseFx.
 function flyRedSoul(from){
  if(!settings.animations){updateWallet();return;}
  redInFlight++;redWallet.hidden=false;updateWallet();
  const a=arena.getBoundingClientRect(),zoom=arena.currentCSSZoom||1,f=from.getBoundingClientRect(),t=redWallet.querySelector('img').getBoundingClientRect();
  const sx=(f.left+f.width/2-a.left)/zoom-26,sy=(f.top+f.height*.35-a.top)/zoom-26,tx=(t.left+t.width/2-a.left)/zoom-26,ty=(t.top+t.height/2-a.top)/zoom-26;
- const soul=document.createElement('img');soul.src='assets/soul-boss.svg';soul.alt='';soul.className='boss-soul-fly';arena.append(soul);
+ const soul=document.createElement('div');soul.className='boss-soul-fly';soul.innerHTML=SOUL_SIGIL+'<img src="assets/soul-boss.svg" alt="">';arena.append(soul);
+ const fx=soulEclipseFx(sx+26,sy+26,tx+26,ty+26,soul.firstElementChild);
  soul.animate([{translate:`${sx}px ${sy}px`,scale:.3,opacity:0},{translate:`${sx}px ${sy-90}px`,scale:1.4,opacity:1,offset:.35},{translate:`${sx}px ${sy-100}px`,scale:1.3,opacity:1,offset:.5},{translate:`${tx}px ${ty}px`,scale:.6,opacity:1}],{duration:1300,delay:250,easing:'cubic-bezier(.5,0,.3,1)',fill:'both'})
-  .finished.finally(()=>{soul.remove();redInFlight=Math.max(0,redInFlight-1);updateWallet();redWallet.classList.remove('soul-pulse');void redWallet.offsetWidth;redWallet.classList.add('soul-pulse');});
+  .finished.finally(()=>{soul.remove();redInFlight=Math.max(0,redInFlight-1);updateWallet();redWallet.classList.remove('soul-pulse');void redWallet.offsetWidth;redWallet.classList.add('soul-pulse');fx.arrive();});
+}
+// Рунный круг за душой (центр — в центре картинки 52×52); показывает и крутит его soulEclipseFx.
+const SOUL_SIGIL=(()=>{const P=(r,deg)=>{const a=deg*Math.PI/180;return [(Math.cos(a)*r).toFixed(1),(Math.sin(a)*r).toFixed(1)];};
+ return `<svg class="boss-soul-sigil" viewBox="-70 -70 140 140" aria-hidden="true"><g fill="none" stroke="#ff3a3a"><circle r="62" stroke-width="2"/><circle r="54" stroke-dasharray="2 6"/><circle r="30" stroke-width="1.2"/><polygon stroke-width="1.2" points="${[0,1,2,3,4,5].map(i=>P(44,i*60-90).join(',')).join(' ')}"/></g>`
+  +[...'ᚠᚢᚦᚨᚱᚲᚷᚹ'].map((ch,i)=>{const[x,y]=P(58,i*45-90);return `<text x="${x}" y="${(+y+4).toFixed(1)}" text-anchor="middle" font-size="11" fill="#ff8a7a">${ch}</text>`;}).join('')+'</svg>';})();
+// Сглаживание cubic-bezier(.5,0,.3,1) — то же, что у полёта души: эффекты знают, где душа в каждый момент.
+const SOUL_EASE=x=>{let lo=0,hi=1;for(let i=0;i<24;i++){const m=(lo+hi)/2,c=1.5*m*(1-m)**2+.9*m*m*(1-m)+m**3;if(c<x)lo=m;else hi=m;}const m=(lo+hi)/2;return 3*m*m*(1-m)+m**3;};
+// Эффекты «Кровавого затмения» на canvas поверх арены (координаты — центры души в начале и в конце пути):
+// при выпадении — вспышка и две красные волны, на подъёме из сундука сыплются угли, пока душа висит — рунный круг,
+// в полёте — след углей, у счётчика (arrive) — волна и искры. Полотно убирается, когда частицы догорят.
+function soulEclipseFx(Sx,Sy,Tx,Ty,sigil){
+ const canvas=document.createElement('canvas');canvas.className='boss-soul-fx';
+ const flash=document.createElement('div');flash.className='boss-soul-flash';flash.style.setProperty('--x',Sx+'px');flash.style.setProperty('--y',Sy+'px');
+ arena.append(flash,canvas);
+ const r=arena.getBoundingClientRect(),zoom=arena.currentCSSZoom||1,dpr=window.devicePixelRatio||1;
+ canvas.width=Math.max(1,Math.round(r.width*dpr));canvas.height=Math.max(1,Math.round(r.height*dpr));
+ const g=canvas.getContext('2d'),TAU=Math.PI*2,EMBER=['#ff4a2a','#ff9a5a','#ff2a2a','#ffb05a'],ps=[];
+ const rnd=(a,b)=>a+Math.random()*(b-a),pick=l=>l[Math.floor(Math.random()*l.length)];
+ const smooth=(a,b,x)=>{const k=Math.max(0,Math.min(1,(x-a)/(b-a)));return k*k*(3-2*k);};
+ const add=p=>ps.push({vx:0,vy:0,drag:0,life:0,max:600,size:2,...p});
+ const ring=(x,y,r1,w)=>add({ring:1,x,y,r1,w,max:r1>100?750:450});
+ const at=p=>{const K=[[0,Sx,Sy],[.35,Sx,Sy-90],[.5,Sx,Sy-100],[1,Tx,Ty]];let i=0;while(i<2&&p>K[i+1][0])i++;const A=K[i],B=K[i+1],u=Math.max(0,Math.min(1,(p-A[0])/(B[0]-A[0])));return {x:A[1]+(B[1]-A[1])*u,y:A[2]+(B[2]-A[2])*u};};
+ const start=performance.now();let last=start,waved=false,arrived=false,tick=-1;
+ function frame(now){
+  const t=now-start,dt=Math.min(50,now-last)/1000,raw=(t-250)/1300;last=now;
+  if(!waved&&raw>=0){waved=true;flash.animate([{opacity:0},{opacity:1,offset:.15},{opacity:0}],{duration:600,easing:'ease-out'});ring(Sx,Sy,190,7);setTimeout(()=>ring(Sx,Sy,190,4),160);}
+  if(!arrived&&raw>=0&&raw<=1){const p=SOUL_EASE(raw),q=at(p);
+   sigil.style.opacity=smooth(.22,.36,p)*(1-smooth(.55,.66,p));sigil.style.transform=`rotate(${(t*.14).toFixed(1)}deg) scale(${(.6+.4*smooth(.2,.4,p)).toFixed(3)})`;
+   if(p<.5){const k=Math.floor(t/40);if(k!==tick){tick=k;add({x:Sx+rnd(-40,40),y:Sy+rnd(-5,10),vx:rnd(-15,15),vy:rnd(-90,-40),size:rnd(1.2,2.4),color:pick(EMBER),max:900});}}
+   else{for(let i=0;i<3;i++)add({x:q.x+rnd(-6,6),y:q.y+rnd(-6,6),vx:rnd(-40,40),vy:rnd(-50,20),size:rnd(1.2,2.6),color:pick(EMBER),max:rnd(350,600),drag:.04});add({glow:1,x:q.x,y:q.y,size:20,max:300});}}
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,canvas.width,canvas.height);g.setTransform(dpr*zoom,0,0,dpr*zoom,0,0);g.globalCompositeOperation='lighter';
+  for(let i=ps.length-1;i>=0;i--){const p=ps[i];p.life+=dt*1000;if(p.life>=p.max){ps.splice(i,1);continue;}const k=p.life/p.max;
+   if(p.drag){const d=Math.pow(1-p.drag,dt*60);p.vx*=d;p.vy*=d;}p.x+=p.vx*dt;p.y+=p.vy*dt;g.globalAlpha=1-k;
+   if(p.ring){g.strokeStyle='#ff2a2a';g.lineWidth=p.w*(1-k)+.5;g.beginPath();g.arc(p.x,p.y,8+(p.r1-8)*(1-(1-k)**3),0,TAU);g.stroke();}
+   else if(p.glow){const gr=g.createRadialGradient(p.x,p.y,0,p.x,p.y,p.size);gr.addColorStop(0,'rgba(255,40,40,.45)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(p.x-p.size,p.y-p.size,p.size*2,p.size*2);}
+   else{g.fillStyle=p.color;g.beginPath();g.arc(p.x,p.y,Math.max(.2,p.size*(1-.6*k)),0,TAU);g.fill();}}
+  g.globalAlpha=1;g.globalCompositeOperation='source-over';
+  if(t<6000&&(!arrived||ps.length))requestAnimationFrame(frame);else{canvas.remove();flash.remove();}
+ }
+ requestAnimationFrame(frame);
+ return {arrive(){if(arrived)return;arrived=true;ring(Tx,Ty,60,4);for(let i=0;i<14;i++){const a=rnd(0,TAU),v=rnd(60,160);add({x:Tx,y:Ty,vx:Math.cos(a)*v,vy:Math.sin(a)*v,drag:.06,size:rnd(1.2,2.4),color:'#ff7a4a',max:500});}}};
 }
 
 panel.addEventListener('click',event=>{
@@ -957,7 +1083,10 @@ window.dungeonApi={
  adminAttempts(){if(!state.run)return false;state.run.used=0;save();return true;},
  // Для «Ледяной глыбы»: сколько осталось до конца попытки и сколько брони закрывает здоровье (в обычных единицах урона).
  timeLeft:()=>mode==='fight'&&deadline?deadline-Date.now():Infinity,
- armorLeft:()=>mode==='fight'&&state.run?.armor>0?{armor:state.run.armor*10**(state.run.hpExp||0),rate:ARMOR_DAMAGE*(1+(window.starBonuses?.armor()||0)/100)}:null,
+ // Стихия босса текущего боя ('fire', …) или null — для эффектов предметов («Власть пламени»).
+ element:()=>mode==='fight'&&!state.run?.mob?bossById(state.run?.bossId)?.element??null:null,
+ // armor — сколько брони осталось, max — полный запас (для ширины полосы), rate — какая доля урона идёт в броню.
+ armorLeft:()=>mode==='fight'&&state.run?.armor>0?{armor:state.run.armor*10**(state.run.hpExp||0),max:(state.run.maxArmor||state.run.armor)*10**(state.run.hpExp||0),rate:ARMOR_DAMAGE*(1+(window.starBonuses?.armor()||0)/100)}:null,
  state:()=>snapshot()
 };
 })();

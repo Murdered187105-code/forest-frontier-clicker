@@ -1,7 +1,8 @@
 // Pure charge/volley rules; the UI and renderer live in power-shot.js.
 (()=>{
 class PowerShotState {
- constructor(saved={}){this.restore(saved);}
+ // manaPerArrow и period выставляет power-shot.js по талантам.
+ constructor(saved={}){this.manaPerArrow=2;this.period=5000;this.restore(saved);}
  restore(saved={}){
   this.unlocked=saved.unlocked===true;this.active=this.unlocked;this.elapsed=0;this.volleyRank=saved.volleyRank===1?1:0;this.combined=false;
   this.quiverRank=Number.isInteger(saved.quiverRank)?Math.max(0,Math.min(18,saved.quiverRank)):0;
@@ -15,8 +16,8 @@ class PowerShotState {
  setRank(rank){this.quiverRank=Math.max(0,Math.min(18,rank));this.charges=Math.min(this.capacity(),this.charges);}
  activate(){if(!this.unlocked)return false;if(!this.active)this.elapsed=0;this.active=true;return true;}
  gain(amount=1){if(this.unlocked&&this.active)this.charges=Math.min(this.capacity(),this.charges+amount);}
- advance(ms){if(!this.unlocked||!this.active){this.elapsed=0;return false;}this.elapsed+=Math.max(0,ms);const arrows=Math.floor(this.elapsed/5000);this.elapsed%=5000;if(arrows)this.gain(arrows);return arrows>0;}
- cost(){return Math.min(10,this.charges)*2;}
+ advance(ms){if(!this.unlocked||!this.active){this.elapsed=0;return false;}this.elapsed+=Math.max(0,ms);const arrows=Math.floor(this.elapsed/this.period);this.elapsed%=this.period;if(arrows)this.gain(arrows);return arrows>0;}
+ cost(){return Number((Math.min(10,this.charges)*this.manaPerArrow).toFixed(2));}
  begin(mana){if(!this.unlocked||!this.active||this.pending||this.charges<1||mana<this.cost())return 0;this.pending=Math.min(10,this.charges);this.charges-=this.pending;this.combined=this.volleyRank===1&&this.pending===10;return this.pending;}
  projectileCost(){return this.combined?10:1;}
  consume(){if(!this.pending)return false;this.pending-=this.projectileCost();return true;}

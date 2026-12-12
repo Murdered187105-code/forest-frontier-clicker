@@ -31,11 +31,10 @@ html body #anvilDialog h2{font-family:inherit;color:#ffe7a3;text-shadow:0 1px 0 
 html body #anvilDialog .talents-eyebrow{color:var(--anvil-gold-dim)}
 html body #anvilDialog p{color:#cbbf9e}
 html body #anvilDialog .equipment-heading>button{color:var(--anvil-gold)!important;background:#132519!important;border-color:var(--anvil-line)!important;box-shadow:none}
-.anvil-tabs{display:flex;gap:4px;padding:4px;margin:14px 0 12px;border-radius:999px;background:#08120c;border:1px solid #a8894e33}
-html body #anvilDialog .anvil-tab{flex:1;min-height:36px;border:0!important;border-radius:999px;font-weight:700;font-size:13px;line-height:1;font-family:inherit;color:var(--anvil-gold)!important;background:none!important;box-shadow:none!important;cursor:pointer;transition:color .2s}
-html body #anvilDialog .anvil-tab:hover:not(.active):not(:disabled){color:#fff0c4!important;background:#c9a35a1a!important}
-html body #anvilDialog .anvil-tab.active{color:#3a2405!important;background:linear-gradient(180deg,#fff0b8,#e2b45a 45%,#a8762c)!important;box-shadow:0 0 10px #f5d68a33!important;cursor:default}
-html body #anvilDialog .anvil-tab:disabled:not(.active){opacity:.45;cursor:not-allowed}
+.anvil-tabs{display:flex;margin:14px 0 12px}
+html body #anvilDialog .anvil-tab{flex:1;min-height:36px}
+html body #anvilDialog .anvil-tab.active{cursor:default}
+html body #anvilDialog .anvil-tab:disabled:not(.active){cursor:not-allowed}
 .anvil-intro{margin:0 0 14px;font-size:13px;line-height:1.5;text-align:center}
 .anvil-forge{position:relative;width:min(360px,100%);margin:0 auto}
 .anvil-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:3.334%;position:relative;z-index:2}
@@ -180,7 +179,7 @@ html body #anvilDialog .anvil-fuse:disabled{opacity:.4;cursor:not-allowed;filter
 .smelt-buttons{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 html body #anvilDialog .smelt-clear{min-height:44px;padding:0 18px;border-radius:12px;font-family:inherit;color:var(--anvil-gold)!important;background:#0d2416!important;border:1px solid #c9a35a66!important;box-shadow:none!important}
 .smelt-quick{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:14px}
-html body #anvilDialog .smelt-quick button{min-height:28px;padding:0 11px;border-radius:999px;font-family:inherit;font-size:11px;color:var(--rc)!important;background:#0a1a10!important;border:1px solid color-mix(in srgb,var(--rc) 55%,transparent)!important;box-shadow:none!important}
+html body #anvilDialog .smelt-quick button{min-height:0}
 @media(max-width:540px){.reagent-bank{grid-template-columns:repeat(3,minmax(0,1fr))}.smelt-row em{display:none}}
 /* Наковальня: ковка */
 .craft-stage{position:relative;height:270px;max-width:440px;margin:0 auto;border-radius:16px;overflow:hidden;border:1px solid #c9a35a44;background:radial-gradient(ellipse at 50% 92%,#5a2a0e55,transparent 55%),radial-gradient(ellipse at 50% 15%,#1f3d2a,#07130b 72%);box-shadow:inset 0 0 34px #000c}
@@ -211,9 +210,7 @@ html body #anvilDialog .smelt-quick button{min-height:28px;padding:0 11px;border
 .craft-cost .craft-target small{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--rc)}
 .craft-cost .smelt-row b.lack{color:#ff8a7a}
 .craft-cost .smelt-row b.ok{color:#9ff28f}
-.craft-filters{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:18px 0 6px}
-html body #anvilDialog .craft-filters button{min-height:28px;padding:0 11px;border-radius:999px;font-family:inherit;font-size:11px;color:var(--fc,#f5d68a)!important;background:#0a1a10!important;border:1px solid color-mix(in srgb,var(--fc,#c9a35a) 55%,transparent)!important;box-shadow:none!important}
-html body #anvilDialog .craft-filters button.active{color:#1a1408!important;background:var(--fc,#e2b45a)!important;border-color:transparent!important}
+.craft-filters{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:18px 0 6px}
 .craft-set{margin-top:12px}
 .craft-set h4{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:12px;color:var(--rc);letter-spacing:.04em}
 .craft-set h4 small{padding:1px 7px;border-radius:999px;font-size:9px;font-weight:700;color:#cbbf9e;border:1px solid #c9a35a44}
@@ -393,7 +390,7 @@ function openResult(){
   flipping=false;if(phase!=='ready'||!result)return;
   phase='revealed';
   const up=rank(result.rarity)>rank(sourceRarity);
-  note=up?'Успех! Редкость повышена: '+rarityLabel(sourceRarity)+' → '+rarityLabel(result.rarity)+'.':'Редкость сохранена: '+rarityLabel(result.rarity)+'.';
+  note=up?'Успех! Редкость повышена: '+rarityLabel(sourceRarity)+' → '+itemRarityLabel(result)+'.':'Редкость сохранена: '+itemRarityLabel(result)+'.';
   const bonus=result.forgeBonus&&Object.entries(result.forgeBonus)[0];
   if(bonus)note+=' Закалка: +'+bonus[1]+' к '+STAT_NAMES[bonus[0]]+'.';
   render();revealEffect(result.rarity);revealDone();
@@ -440,11 +437,11 @@ function renderSlots(){
  slots.forEach((slot,i)=>{
   const item=shown[i];slot.replaceChildren();slot.classList.remove('has-level');slot.classList.toggle('filled',!!item);
   if(item){
-   slot.style.setProperty('--rc',color(item.rarity));
+   slot.style.setProperty('--rc',itemColor(item));
    const image=document.createElement('img');image.src=item.image;image.alt='';
    const name=document.createElement('strong');name.textContent=item.name;
    slot.append(image,name);addLevelPlate(slot,item);
-   const label=item.name+' · '+rarityLabel(item.rarity)+(sources?'':' — нажми, чтобы убрать');
+   const label=item.name+' · '+itemRarityLabel(item)+(sources?'':' — нажми, чтобы убрать');
    slot.setAttribute('aria-label',label);slot.setAttribute('role','button');slot.tabIndex=sources?-1:0;
   }else{
    slot.style.removeProperty('--rc');
@@ -468,18 +465,18 @@ function renderResult(){
   resultCard.classList.add('closed');resultCard.append(melt,question);
   resultCard.removeAttribute('role');resultCard.tabIndex=-1;resultCard.setAttribute('aria-label','Идёт сплавление');return;
  }
- resultCard.style.setProperty('--rc',color(result.rarity));resultCard.setAttribute('role','button');resultCard.tabIndex=0;
+ resultCard.style.setProperty('--rc',itemColor(result));resultCard.setAttribute('role','button');resultCard.tabIndex=0;
  const hint=document.createElement('small');hint.className='anvil-hint';
  if(phase==='ready'){
   hint.textContent='Нажми, чтобы открыть';resultCard.classList.add('closed','ready','rc-'+result.rarity.toLowerCase());resultCard.innerHTML=rewardBackLayers(result.rarity);resultCard.append(hint);
   resultCard.setAttribute('aria-label','Закрытый результат — нажми, чтобы открыть');return;
  }
- const rarity=document.createElement('span');rarity.className='anvil-result-rarity';rarity.textContent=rarityLabel(result.rarity);
+ const rarity=document.createElement('span');rarity.className='anvil-result-rarity';rarity.textContent=itemRarityLabel(result);
  const image=document.createElement('img');image.src=result.image;image.alt='';
  const name=document.createElement('strong');name.textContent=result.name;
  hint.textContent='Нажми, чтобы забрать';
  resultCard.classList.add('revealed');resultCard.append(rarity,image,name,hint);addLevelPlate(resultCard,result);
- resultCard.setAttribute('aria-label',result.name+' · '+rarityLabel(result.rarity)+' — нажми, чтобы забрать');
+ resultCard.setAttribute('aria-label',result.name+' · '+itemRarityLabel(result)+' — нажми, чтобы забрать');
  attachItemTooltip(resultCard,result);
 }
 function renderOdds(){
@@ -518,12 +515,12 @@ function renderGrid(){
  for(const {item} of items){
   const cell=document.createElement('div'),chosen=selected.includes(item),available=canPick(item);
   cell.className='anvil-item'+(chosen?' selected':'')+(available?'':' locked');
-  cell.style.setProperty('--rc',color(item.rarity));
+  cell.style.setProperty('--rc',itemColor(item));
   cell.setAttribute('role','button');cell.tabIndex=available?0:-1;cell.setAttribute('aria-pressed',String(chosen));cell.setAttribute('aria-disabled',String(!available));
-  cell.setAttribute('aria-label',item.name+' · '+rarityLabel(item.rarity)+(item.rarity==='Divine'?' — божественные предметы не сплавляются':''));
+  cell.setAttribute('aria-label',item.name+' · '+itemRarityLabel(item)+(item.rarity==='Divine'?' — божественные предметы не сплавляются':''));
   const image=document.createElement('img');image.src=item.image;image.alt='';
   const name=document.createElement('strong');name.textContent=item.name;
-  const rarity=document.createElement('small');rarity.textContent=rarityLabel(item.rarity);
+  const rarity=document.createElement('small');rarity.textContent=itemRarityLabel(item);
   cell.append(image,name,rarity);addLevelPlate(cell,item);
   attachItemTooltip(cell,item);
   onActivate(cell,()=>toggleItem(item));
@@ -576,9 +573,9 @@ function renderStack(added=null){
  $('smeltEmpty').hidden=list.length>0;stack.hidden=!list.length;stack.replaceChildren();
  visible.forEach((item,i)=>{
   const pose=cardPose(offset+i,i),card=document.createElement('div');card.className='smelt-card'+(item===added?' card-in':'');
-  card.style.cssText=`--rc:${color(item.rarity)};--x:${pose.x}px;--y:${pose.y}px;--r:${pose.r}deg;z-index:${i+1}`;
+  card.style.cssText=`--rc:${itemColor(item)};--x:${pose.x}px;--y:${pose.y}px;--r:${pose.r}deg;z-index:${i+1}`;
   card.dataset.x=pose.x;card.dataset.y=pose.y;card.dataset.r=pose.r;
-  card.innerHTML=`<small>${rarityLabel(item.rarity)}</small><img src="${item.image}" alt=""><strong></strong>`;card.querySelector('strong').textContent=item.name;addLevelPlate(card,item);
+  card.innerHTML=`<small>${itemRarityLabel(item)}</small><img src="${item.image}" alt=""><strong></strong>`;card.querySelector('strong').textContent=item.name;addLevelPlate(card,item);
   stack.append(card);
  });
  if(list.length>1){const count=document.createElement('span');count.className='smelt-count';count.textContent='×'+list.length;stack.append(count);}
@@ -624,10 +621,10 @@ function renderSmeltGrid(){
  if(!items.length){const empty=document.createElement('p');empty.className='anvil-grid-empty';empty.textContent='Инвентарь пуст. Надетые предметы распылить нельзя.';grid.append(empty);return;}
  for(const {item} of items){
   const cell=document.createElement('div'),chosen=smeltPicks.includes(item),available=!smeltBusy&&smeltable(item);
-  cell.className='anvil-item'+(chosen?' selected':'')+(available?'':' locked');cell.style.setProperty('--rc',color(item.rarity));
+  cell.className='anvil-item'+(chosen?' selected':'')+(available?'':' locked');cell.style.setProperty('--rc',itemColor(item));
   cell.setAttribute('role','button');cell.tabIndex=available?0:-1;cell.setAttribute('aria-pressed',String(chosen));cell.setAttribute('aria-disabled',String(!available));
-  const [min,max]=REAGENT_YIELD[item.rarity];cell.setAttribute('aria-label',item.name+' · '+rarityLabel(item.rarity)+' · '+min+'–'+max+' реагентов');
-  cell.innerHTML=`<img src="${item.image}" alt=""><strong></strong><small>${rarityLabel(item.rarity)}</small>`;cell.querySelector('strong').textContent=item.name;addLevelPlate(cell,item);
+  const [min,max]=REAGENT_YIELD[item.rarity];cell.setAttribute('aria-label',item.name+' · '+itemRarityLabel(item)+' · '+min+'–'+max+' реагентов');
+  cell.innerHTML=`<img src="${item.image}" alt=""><strong></strong><small>${itemRarityLabel(item)}</small>`;cell.querySelector('strong').textContent=item.name;addLevelPlate(cell,item);
   attachItemTooltip(cell,item);
   onActivate(cell,()=>toggleSmelt(item));
   grid.append(cell);
@@ -882,7 +879,7 @@ function finishForge(item){
  craftStage.querySelectorAll('.craft-temp').forEach(node=>node.remove());
  meltPile();
  renderCraft();renderTabs();
- const label=document.createElement('div');label.className='craft-label';label.style.setProperty('--rc',color(item.rarity));label.textContent=rarityLabel(item.rarity)+' · '+item.name;craftStage.append(label);
+ const label=document.createElement('div');label.className='craft-label';label.style.setProperty('--rc',itemColor(item));label.textContent=itemRarityLabel(item)+' · '+item.name;craftStage.append(label);
  revealForged(item);
  if(!reducedMotion())clank(.6);
 }
@@ -953,7 +950,7 @@ function playForge(cost){
 // Появление выкованного предмета: у каждой редкости своя вспышка, свой эффект и постоянное сияние за предметом,
 // которое становится сильнее с ростом редкости. Центр эффектов — центр силуэта предмета над наковальней.
 function revealForged(item){
- const tint=color(item.rarity),power=rank(item.rarity),cx=craftStage.clientWidth/2,cy=ghost.offsetTop+ghost.offsetHeight/2;
+ const tint=itemColor(item),power=rank(item.rarity),cx=craftStage.clientWidth/2,cy=ghost.offsetTop+ghost.offsetHeight/2;
  const add=(cls,x=cx,y=cy)=>{const node=document.createElement('span');node.className='craft-fx '+cls;node.style.left=x+'px';node.style.top=y+'px';node.style.setProperty('--rc',tint);craftStage.append(node);return node;};
  const once=(node,frames,timing)=>{node.animate(frames,{fill:'forwards',...timing}).onfinish=()=>node.remove();};
  ghost.style.setProperty('--glow-size',8+power*4+'px');

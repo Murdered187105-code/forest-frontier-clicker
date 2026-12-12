@@ -7,7 +7,7 @@
 <script>/* Админ-панель: ADMIN_PANEL=true вернёт кнопку «⌘ Админ» и само окно; при false их нет нигде, в том числе при запуске на своём компьютере. Редакторы (F2, F3, F4, F5) от этого флага не зависят. */const ADMIN_PANEL=true;if(!ADMIN_PANEL)document.documentElement.classList.add('no-admin-panel');/* Редакторы на сайте. ADMIN_FOR_EVERYONE=false скроет их от игроков на GitHub Pages (локально они доступны всегда). */const ADMIN_FOR_EVERYONE=true;window.IS_PUBLIC_SITE=!ADMIN_FOR_EVERYONE&&/\.github\.io$/.test(location.hostname);if(window.IS_PUBLIC_SITE)document.documentElement.classList.add('public-site');</script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@600;700&family=Russo+One&family=Golos+Text:wght@400;500;600;700;800&display=swap');
-:root{color-scheme:dark;--gold:#edc77b;--muted:#a5ada2}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#101712;color:#f2f1e7;font-family:Manrope,Segoe UI,sans-serif;display:grid;place-items:center;padding:32px 18px;background-image:radial-gradient(ellipse at 50% 0,#35482d55,transparent 65%)}button{font:inherit}main{width:min(900px,100%)}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;gap:16px}.eyebrow{font-size:10px;letter-spacing:3px;color:var(--gold);font-weight:800}.brand{font-family:'Russo One',Georgia,serif;font-size:24px;margin-top:6px}.badge{border:1px solid #ffffff19;border-radius:30px;padding:9px 15px;font-size:12px;color:#b9c5af}.badge::before{content:'●';color:#9cbf75;margin-right:8px}.game{border:1px solid #ffffff1b;border-radius:22px;overflow:hidden;background:#1b241d;box-shadow:0 25px 90px #0005}.topbar{display:flex;justify-content:space-between;padding:20px 26px;border-bottom:1px solid #ffffff12;align-items:center}.zone{font-size:13px;font-weight:700}.zone small{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:5px}.wave{font-size:11px;letter-spacing:2px;color:var(--gold)}.arena{height:390px;position:relative;overflow:hidden;overflow:clip;display:flex;align-items:center;flex-direction:column;padding-top:29px;background:radial-gradient(ellipse at 50% 90%,#8fa65e20,transparent 50%),linear-gradient(#172a2599,#1c2d22aa),repeating-linear-gradient(95deg,transparent 0 75px,#0b171a 78px 106px,transparent 115px 170px);isolation:isolate}.arena:before,.arena:after{content:'';position:absolute;bottom:-80px;width:110%;height:210px;background:#121e18;z-index:-1;border-radius:50%;transform:rotate(-7deg)}.arena:after{bottom:-125px;background:#213024;transform:rotate(9deg)}h1{font-size:21px;margin:0 0 6px}.enemy-type{color:#a4b69b;font-size:11px}.hp{width:min(280px,80%);margin-top:16px}.hp-label{display:flex;justify-content:space-between;font-size:10px;color:#c1c8b9;margin-bottom:7px}.track{height:7px;background:#080e0b99;border-radius:8px;overflow:hidden;border:1px solid #ffffff13}.fill{height:100%;width:100%;background:linear-gradient(90deg,#93ad67,#c0d58a);transition:width .15s}.monster{position:relative;margin-top:22px;width:190px;height:170px;filter:drop-shadow(0 15px 10px #0004);transition:transform .1s}.monster.hit{filter:brightness(1.5) drop-shadow(0 15px 10px #0004)}.monster svg{width:100%;height:100%;overflow:visible}.shadow{position:absolute;width:160px;height:15px;background:#0004;border-radius:50%;bottom:0;left:15px}.float{position:absolute;left:50%;top:190px;font:800 30px/1 system-ui,'Segoe UI',sans-serif;color:#fff3d0;pointer-events:none;-webkit-text-stroke:.27em #1a1000;paint-order:stroke fill;stroke-linejoin:round;white-space:nowrap;animation:rise 1.05s linear forwards;z-index:5}.float.long-float{animation-duration:1.4s}.float.crit{color:#ffb477;font-size:38px}@keyframes rise{from{opacity:1;transform:translate(-50%,0)}60%{opacity:1;transform:translate(-50%,-.94em)}to{opacity:0;transform:translate(-50%,-1.57em)}}.hint{position:absolute;bottom:22px;font-size:11px;color:#93a18d}.controls{padding:25px 28px 22px}.stats{display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:23px}.stat{text-align:center;border-right:1px solid #ffffff10}.stat:last-child{border:0}.stat span{display:block;color:var(--muted);font-size:10px;margin-bottom:6px}.stat b{font-size:19px}.stat b.gold{color:var(--gold)}.attack{width:100%;border:1px solid #ffdf9c;background:linear-gradient(#edce91,#cba65d);color:#302718;border-radius:11px;padding:17px;cursor:pointer;font-weight:800;box-shadow:0 4px 0 #8b703f;transition:filter .15s,transform .1s;touch-action:manipulation}.attack:hover{filter:brightness(1.08)}.attack:active{transform:translateY(3px);box-shadow:0 1px 0 #8b703f}.attack:focus-visible{outline:3px solid white;outline-offset:5px}.attack:disabled{opacity:.6;cursor:wait}.message{text-align:center;font-size:11px;color:#9da993;margin:16px 0 0;min-height:18px}footer{display:flex;justify-content:space-between;gap:10px;font-size:10px;color:#677765;margin-top:18px}.key{border:1px solid #677765;border-radius:4px;padding:1px 5px}@media(max-width:540px){header{align-items:flex-start}.brand{font-size:20px}.badge{font-size:10px;padding:8px}.topbar{padding:18px}.arena{height:365px}.controls{padding:22px 18px}footer{line-height:1.7}}
+:root{color-scheme:dark;--gold:#edc77b;--muted:#a5ada2}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#101712;color:#f2f1e7;font-family:Manrope,Segoe UI,sans-serif;display:grid;place-items:center;padding:32px 18px;background-image:radial-gradient(ellipse at 50% 0,#35482d55,transparent 65%)}button{font:inherit}main{width:min(900px,100%)}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;gap:16px}.eyebrow{font-size:10px;letter-spacing:3px;color:var(--gold);font-weight:800}.brand{font-family:'Russo One',Georgia,serif;font-size:24px;margin-top:6px}.badge{border:1px solid #ffffff19;border-radius:30px;padding:9px 15px;font-size:12px;color:#b9c5af}.badge::before{content:'●';color:#9cbf75;margin-right:8px}.game{border:1px solid #ffffff1b;border-radius:22px;overflow:hidden;background:#1b241d;box-shadow:0 25px 90px #0005}.topbar{display:flex;justify-content:space-between;padding:20px 26px;border-bottom:1px solid #ffffff12;align-items:center}.zone{font-size:13px;font-weight:700}.zone small{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:5px}.wave{font-size:11px;letter-spacing:2px;color:var(--gold)}.arena{height:390px;position:relative;overflow:hidden;overflow:clip;display:flex;align-items:center;flex-direction:column;padding-top:29px;background:radial-gradient(ellipse at 50% 90%,#8fa65e20,transparent 50%),linear-gradient(#172a2599,#1c2d22aa),repeating-linear-gradient(95deg,transparent 0 75px,#0b171a 78px 106px,transparent 115px 170px);isolation:isolate}.arena:before,.arena:after{content:'';position:absolute;bottom:-80px;width:110%;height:210px;background:#121e18;z-index:-1;border-radius:50%;transform:rotate(-7deg)}.arena:after{bottom:-125px;background:#213024;transform:rotate(9deg)}h1{font-size:21px;margin:0 0 6px}.enemy-type{color:#a4b69b;font-size:11px}.hp{width:min(280px,80%);margin-top:16px}.hp-label{display:flex;justify-content:space-between;font-size:10px;color:#c1c8b9;margin-bottom:7px}.track{height:7px;background:#080e0b99;border-radius:8px;overflow:hidden;border:1px solid #ffffff13}.fill{height:100%;width:100%;background:linear-gradient(90deg,#93ad67,#c0d58a);transition:width .15s}.monster{position:relative;margin-top:22px;width:190px;height:170px;filter:drop-shadow(0 15px 10px #0004);transition:transform .1s}.monster.hit{filter:brightness(1.5) drop-shadow(0 15px 10px #0004)}.monster svg{width:100%;height:100%;overflow:visible}.shadow{position:absolute;width:160px;height:15px;background:#0004;border-radius:50%;bottom:0;left:15px}.float{position:absolute;left:50%;top:190px;font:800 30px/1 system-ui,'Segoe UI',sans-serif;color:#fff;pointer-events:none;-webkit-text-stroke:.27em #1a1000;paint-order:stroke fill;stroke-linejoin:round;white-space:nowrap;animation:rise 1.05s linear forwards;z-index:5}.float.long-float{animation-duration:1.4s}.float.crit{color:#fff;font-size:38px;filter:drop-shadow(0 0 5px #ffb477)}.float.melee-float{color:#ffb59a}.float.melee-float.crit{color:#ff8a66;filter:drop-shadow(0 0 6px #ff4a2a)}.float.ranged-float{color:#a6ff86}.float.ranged-float.crit{color:#6dff4a;filter:drop-shadow(0 0 6px #2ad03a)}.float.magic-float{color:#a3b0ff}.float.magic-float.crit{color:#8d8cff;filter:drop-shadow(0 0 6px #8a5cff)}@keyframes rise{from{opacity:1;transform:translate(-50%,0)}60%{opacity:1;transform:translate(-50%,-.94em)}to{opacity:0;transform:translate(-50%,-1.57em)}}.hint{position:absolute;bottom:22px;font-size:11px;color:#93a18d}.controls{padding:25px 28px 22px}.stats{display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:23px}.stat{text-align:center;border-right:1px solid #ffffff10}.stat:last-child{border:0}.stat span{display:block;color:var(--muted);font-size:10px;margin-bottom:6px}.stat b{font-size:19px}.stat b.gold{color:var(--gold)}.attack{width:100%;border:1px solid #ffdf9c;background:linear-gradient(#edce91,#cba65d);color:#302718;border-radius:11px;padding:17px;cursor:pointer;font-weight:800;box-shadow:0 4px 0 #8b703f;transition:filter .15s,transform .1s;touch-action:manipulation}.attack:hover{filter:brightness(1.08)}.attack:active{transform:translateY(3px);box-shadow:0 1px 0 #8b703f}.attack:focus-visible{outline:3px solid white;outline-offset:5px}.attack:disabled{opacity:.6;cursor:wait}.message{text-align:center;font-size:11px;color:#9da993;margin:16px 0 0;min-height:18px}footer{display:flex;justify-content:space-between;gap:10px;font-size:10px;color:#677765;margin-top:18px}.key{border:1px solid #677765;border-radius:4px;padding:1px 5px}@media(max-width:540px){header{align-items:flex-start}.brand{font-size:20px}.badge{font-size:10px;padding:8px}.topbar{padding:18px}.arena{height:365px}.controls{padding:22px 18px}footer{line-height:1.7}}
 /* Full-window game layout. */
 body{display:block;padding:0;min-height:100dvh}
 main{width:100%;min-height:100dvh;display:flex;flex-direction:column}
@@ -126,7 +126,7 @@ html body .item-tooltip-night .tooltip-diff .diff-down b{color:#ff8a7a}
 .item-tooltip .tooltip-stat{grid-template-columns:32px 1fr auto;gap:9px;min-height:30px}
 .item-tooltip .stat-symbol{font-size:26px;line-height:1.1}
 
-.character-stats-button{position:absolute;left:24px;bottom:20px;z-index:5;background:#22352bed}.character-stats-button .feature-label{font-size:12px}.character-stats-button:hover{z-index:6}#characterStatsDialog{width:min(580px,calc(100% - 28px));max-height:85dvh;overflow:auto}.cs-hero{display:flex;gap:16px;align-items:center;margin:14px 0 12px;padding:12px 14px;background:linear-gradient(90deg,#22352b,#17231c);border:1px solid #ffffff12;border-radius:14px}.cs-ring{--p:0%;width:104px;height:104px;flex:none;border-radius:50%;background:conic-gradient(#edc77b 0 var(--p),#ffffff12 var(--p));display:grid;place-items:center;position:relative;filter:drop-shadow(0 0 10px #edc77b33)}.cs-ring::before{content:"";position:absolute;inset:9px;border-radius:50%;background:radial-gradient(#1d2c23,#111a14)}.cs-ring>div{position:relative;text-align:center;line-height:1.1}.cs-ring b{display:block;font:28px "Russo One",sans-serif;color:#f0d49b}.cs-ring small{color:#9ead93;font-size:10px;letter-spacing:.08em}.cs-hero-info{flex:1;min-width:0}.cs-name{font:17px "Russo One",sans-serif;color:#fff;overflow-wrap:anywhere}.cs-muted{color:#9ead93;font-size:12px}.cs-muted b,.cs-chip b,.cs-xp-label b{color:#f0d49b}.cs-xp{margin-top:8px}.cs-xp-label{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:#9ead93;margin-bottom:4px}.cs-xp-track{height:8px;border-radius:9px;background:#ffffff10;overflow:hidden}.cs-xp-track i{display:block;height:100%;background:linear-gradient(90deg,#9a7a3a,#edc77b);box-shadow:0 0 8px #edc77b88;border-radius:9px}.cs-chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.cs-chip{background:#ffffff0c;border:1px solid #ffffff10;border-radius:999px;padding:3px 10px;font-size:11.5px}.cs-sections{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cs-sec{background:#17231c;border:1px solid #ffffff12;border-top:3px solid var(--c);border-radius:12px;padding:10px 12px}.cs-title{margin:0 0 6px;font:13px "Russo One",sans-serif;letter-spacing:.04em;color:var(--c)}.cs-row{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed #ffffff0d;font-size:12px}.cs-row:last-child{border:0}.cs-row b{color:#f0d49b;text-align:right}.cs-full{grid-column:1/-1}.cs-full .character-effect:last-child{margin-bottom:0}@media(max-width:560px){.cs-sections{grid-template-columns:1fr}.cs-hero{flex-direction:column;text-align:center}.cs-chips{justify-content:center}}.no-effects{font-size:12px;color:#93a18d}.character-effect{padding:12px 15px;background:#c49d4510;border:1px solid #c49d4533;border-radius:9px;margin-bottom:10px}.character-effect strong{font-size:12px;color:#edc77b}.character-effect p{margin:7px 0 0;font-size:12px}@media(max-width:540px){.character-stats-button{left:16px;bottom:12px}.hint{left:76px}}
+.character-stats-button{position:absolute;left:24px;bottom:20px;z-index:5;background:#22352bed}.character-stats-button .feature-label{font-size:12px}.character-stats-button:hover{z-index:6}#characterStatsDialog{width:min(580px,calc(100% - 28px));max-height:85dvh;overflow:auto}.cs-hero{display:flex;gap:16px;align-items:center;margin:14px 0 12px;padding:12px 14px;background:linear-gradient(90deg,#22352b,#17231c);border:1px solid #ffffff12;border-radius:14px}.cs-ring{--p:0%;width:104px;height:104px;flex:none;border-radius:50%;background:conic-gradient(#edc77b 0 var(--p),#ffffff12 var(--p));display:grid;place-items:center;position:relative;filter:drop-shadow(0 0 10px #edc77b33)}.cs-ring::before{content:"";position:absolute;inset:9px;border-radius:50%;background:radial-gradient(#1d2c23,#111a14)}.cs-ring>div{position:relative;text-align:center;line-height:1.1}.cs-ring b{display:block;font:28px "Russo One",sans-serif;color:#f0d49b}.cs-ring small{color:#9ead93;font-size:10px;letter-spacing:.08em}.cs-hero-info{flex:1;min-width:0}.cs-name{font:17px "Russo One",sans-serif;color:#fff;overflow-wrap:anywhere}.cs-muted{color:#9ead93;font-size:12px}.cs-muted b,.cs-chip b,.cs-xp-label b{color:#f0d49b}.cs-xp{margin-top:8px}.cs-xp-label{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:#9ead93;margin-bottom:4px}.cs-xp-track{height:8px;border-radius:9px;background:#ffffff10;overflow:hidden}.cs-xp-track i{display:block;height:100%;background:linear-gradient(90deg,#9a7a3a,#edc77b);box-shadow:0 0 8px #edc77b88;border-radius:9px}.cs-chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.cs-chip{background:#ffffff0c;border:1px solid #ffffff10;border-radius:999px;padding:3px 10px;font-size:11.5px}.cs-sections{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cs-sec{background:#17231c;border:1px solid #ffffff12;border-top:3px solid var(--c);border-radius:12px;padding:10px 12px}.cs-title{margin:0 0 6px;font:13px "Russo One",sans-serif;letter-spacing:.04em;color:var(--c)}.cs-row{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed #ffffff0d;font-size:12px}.cs-row:last-child{border:0}.cs-row b{color:#f0d49b;text-align:right}.cs-full{grid-column:1/-1}.cs-tabs{display:flex;gap:6px;padding:3px;border-radius:999px;background:#0f1813;border:1px solid #ffffff12}html body #characterStatsDialog button.cs-tab{flex:1;padding:7px 10px;border-radius:999px;border:0!important;background:transparent!important;color:#aab7a6;font:800 12.5px Manrope,sans-serif;cursor:pointer;filter:none!important;box-shadow:none}html body #characterStatsDialog button.cs-tab:hover:not(.active){background:#ffffff0d!important;color:#e6ecd8}html body #characterStatsDialog button.cs-tab.active{background:linear-gradient(#304b37,#1d3024)!important;color:#f0d49b;box-shadow:inset 0 0 0 1px #f0d49b55}html body #characterStatsDialog button.cs-tab.dg.active{background:linear-gradient(#3a2458,#1e1233)!important;color:#e6d6ff;box-shadow:inset 0 0 0 1px #b88cff77}.cs-note{margin:0;font-size:11.5px;line-height:1.4;color:#9fae99}.cs-full .character-effect:last-child{margin-bottom:0}@media(max-width:560px){.cs-sections{grid-template-columns:1fr}.cs-hero{flex-direction:column;text-align:center}.cs-chips{justify-content:center}}.no-effects{font-size:12px;color:#93a18d}.character-effect{padding:12px 15px;background:#c49d4510;border:1px solid #c49d4533;border-radius:9px;margin-bottom:10px}.character-effect strong{font-size:12px;color:#edc77b}.character-effect p{margin:7px 0 0;font-size:12px}@media(max-width:540px){.character-stats-button{left:16px;bottom:12px}.hint{left:76px}}
 .equipment-slot{position:relative}
 .equipment-slot.equip-flash::after{content:'';position:absolute;inset:-2px;border:2px solid var(--equip-flash-color);border-radius:inherit;background:radial-gradient(ellipse at center,var(--equip-flash-color),transparent 75%);pointer-events:none;z-index:3;animation:equip-slot-flash .65s ease-out both}
 @keyframes equip-slot-flash{0%{opacity:0;box-shadow:0 0 0 transparent}15%{opacity:.85;box-shadow:0 0 26px var(--equip-flash-color),inset 0 0 20px var(--equip-flash-color)}100%{opacity:0;box-shadow:0 0 4px transparent}}
@@ -197,8 +197,8 @@ html body .item-tooltip-night .tooltip-diff .diff-down b{color:#ff8a7a}
 .skill-mana-warning{position:absolute;bottom:calc(100% + 17px);transform:translateX(-50%);white-space:nowrap;color:#ff5a5a;font-size:13px;font-weight:800;text-shadow:0 2px 4px #000;background:#201310e8;border:1px solid #b64a4566;border-radius:7px;padding:7px 10px;z-index:10;pointer-events:none;animation:mana-warning-pop .18s ease-out}@keyframes mana-warning-pop{from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}
 .mana-potion{display:flex;flex-direction:column;align-items:center;gap:4px;align-self:center;background:linear-gradient(140deg,#173847dd,#14231eee);border:1px solid #487c91;border-radius:12px;padding:8px 12px;margin-bottom:12px;color:#93eaff;cursor:pointer;min-width:90px;font-size:11px;box-shadow:0 3px 12px #0003}.mana-potion svg{width:38px;height:48px}.mana-potion:hover{background:#214858;border-color:#83d8ef}.mana-potion:active{transform:scale(.96)}.mana-potion:focus-visible{outline:2px solid #96edff;outline-offset:3px}.mana-potion{position:relative}
 /* Круг зелий: рамка, пустые слоты с «+» и кнопка ⇄ нарисованы на картинке; кнопки лежат поверх её кругов */
-/* Круг стоит слева, над кнопками характеристик, коллекции и настроек */
-.potion-wheel{--size:200px;--slot:calc(var(--size) * .26);position:absolute;left:12px;bottom:76px;z-index:5;width:var(--size);height:var(--size)}
+/* Круг стоит в левом нижнем углу, под кнопками разделов (выезжающие ленты его не задевают) */
+.potion-wheel{--size:200px;--slot:calc(var(--size) * .26);position:absolute;left:2px;bottom:8px;z-index:5;width:var(--size);height:var(--size)}
 .potion-ring{position:absolute;inset:0;background:url('assets/potion-wheel.webp') center/contain no-repeat;filter:drop-shadow(0 4px 10px #000a);pointer-events:none}
 .potion-slot{position:absolute;width:var(--slot);height:var(--slot);margin:calc(var(--slot) / -2);padding:0;border-radius:50%;display:grid;place-items:center;background:transparent;border:1px solid transparent;color:#93eaff;cursor:pointer;transition:border-color .15s,box-shadow .15s}
 .potion-slot:not(.potion-slot-unset){background:radial-gradient(circle,#0d3a40 0,#062126 70%);border-color:#5fd3e066}
@@ -208,7 +208,15 @@ html body .item-tooltip-night .tooltip-diff .diff-down b{color:#ff8a7a}
 .potion-slot small{position:absolute;bottom:-6px;left:50%;translate:-50% 0;padding:1px 5px;border-radius:7px;background:#08141c;border:1px solid #487c9188;font-size:9px;font-weight:800;color:#b9f1ff;pointer-events:none}
 .potion-count{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:linear-gradient(#2f8fd6,#0b4f9a);border:1px solid #9fe4ff;color:#fff;font-size:11px;font-weight:800;line-height:1;pointer-events:none}
 .potion-slot-left .potion-count{right:auto;left:-6px}
-.potion-slot-out img{opacity:.4;filter:grayscale(.7)}.potion-slot-out .potion-count{background:#3a4448;border-color:#6d7a7e;color:#c9d2d4}
+.potion-slot-out img{opacity:.4;filter:grayscale(.7)}
+/* Зелье регенерации маны: фиолетовая подпись; пока действует — кольцо оставшегося времени и таймер вместо процента */
+.potion-slot-regen small{color:#e7d4ff;border-color:#a77bff88;background:#160c24}
+.potion-slot-active{border-color:#c79bff!important;box-shadow:0 0 12px #a46bff88}
+.potion-slot-active::before{content:'';position:absolute;inset:-3px;border-radius:50%;pointer-events:none;background:conic-gradient(#c79bff var(--regen-left,360deg),#ffffff14 0);-webkit-mask:radial-gradient(circle,transparent calc(50% - 3px),#000 calc(50% - 2px));mask:radial-gradient(circle,transparent calc(50% - 3px),#000 calc(50% - 2px))}
+.potion-slot-active small{color:#fff;border-color:#c79bff;font-variant-numeric:tabular-nums}
+@property --potion-cd{syntax:'<angle>';inherits:false;initial-value:0deg}
+.potion-cd{position:absolute;inset:8%;border-radius:50%;pointer-events:none;background:conic-gradient(rgba(0,0,0,.62) var(--potion-cd),transparent 0);animation:potion-cd linear forwards}
+@keyframes potion-cd{from{--potion-cd:360deg}to{--potion-cd:0deg}}.potion-slot-out .potion-count{background:#3a4448;border-color:#6d7a7e;color:#c9d2d4}
 .potion-editing .potion-slot{border-style:dashed;border-color:#9fe4ff}.potion-slot-picking{box-shadow:0 0 0 2px #e9fbff,0 0 14px #46c8f0}
 .potion-center{position:absolute;left:50%;top:47.5%;width:calc(var(--size) * .19);height:calc(var(--size) * .19);margin:calc(var(--size) * -.095);padding:0;border-radius:50%;display:grid;place-items:center;background:transparent;border:0;color:#062018;font-size:18px;font-weight:800;cursor:pointer;z-index:2;transition:box-shadow .15s}
 .potion-center:hover{box-shadow:0 0 14px #5fe6f0aa}.potion-editing .potion-center{background:#d4ff7a;box-shadow:0 0 12px #d4ff7a88}
@@ -224,6 +232,7 @@ html body .item-tooltip-night .tooltip-diff .diff-down b{color:#ff8a7a}
 
 .hp .track .hp-damage-trail{position:absolute;inset:0 auto 0 0;width:100%;height:100%;border-radius:7px 14px 14px 7px;background:linear-gradient(#fff,#f3f2ee 45%,#d9dadc);box-shadow:0 0 8px #ffffff55;z-index:0;pointer-events:none}.hp .track .fill{position:relative;z-index:1;transition:none}.hp .track .hp-value{z-index:2}
 
+.mana-flash{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(#fff,#d6f3ff);opacity:0;pointer-events:none}
 .mana-label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}.mana-label #manaRegenValue{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:11px;font-weight:700;color:#bfe9ff;text-shadow:0 1px 3px #001a35;font-variant-numeric:tabular-nums;white-space:nowrap}
 .mana-label #manaValue{position:static;display:block}.mana-label #manaGain{position:absolute;left:calc(50% + 43px);top:50%;transform:translateY(-50%);font-size:12px;font-weight:800;color:#8cff88;text-shadow:0 1px 3px #002e0b,0 0 5px #001e08;white-space:nowrap}.mana-gain-pop{animation:mana-gain-pop .25s ease-out}@keyframes mana-gain-pop{from{opacity:0;translate:5px 0}to{opacity:1;translate:0 0}}
 
@@ -361,6 +370,8 @@ html body .item-tooltip-night .tooltip-diff .diff-down b{color:#ff8a7a}
 
 #arena{background:linear-gradient(180deg,#08171144,#08171118 50%,#08171166),url('assets/forest-dusk-stylized.png') center center/cover no-repeat;isolation:isolate}
 #arena::before,#arena::after{display:none}
+/* Виньетка: фон (лес любой локации и сцена подземелья) слегка темнеет к краям. Лежит в слое z-index −1 после .dungeon-scene — над фоном, под врагом и интерфейсом. Размер, скругление и поворот старых «холмов» .arena:after сброшены. */
+#arena::after{display:block;content:'';position:absolute;inset:0;width:auto;height:auto;border-radius:0;transform:none;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 50%,transparent 45%,#00000055 75%,#000000a6 100%)}
 #arena.location-2{background:linear-gradient(180deg,#08171144,#08171118 50%,#08171166),url('assets/location-2.webp') center center/cover no-repeat}#arena.location-3,.arena.location-3{background:linear-gradient(180deg,#060a1e33,#060a1e11 50%,#060a1e55),url('assets/location-3.webp') center center/cover no-repeat}#arena.location-4{background:linear-gradient(180deg,#0a081a33,#0a081a11 50%,#0a081a55),url('assets/location-4.webp') center center/cover no-repeat}#arena.location-5{background:linear-gradient(180deg,#1a0a1433,#1a0a1411 50%,#1a0a1455),url('assets/location-5.webp') center center/cover no-repeat}
 
 #monster.monster-dying>svg:not(.slash-effect){animation:monster-death-pop .44s ease-in forwards!important;transform-origin:50% 60%;pointer-events:none}
@@ -765,7 +776,7 @@ html.hud-mobile #arena .gold-wallet-icon,html.hud-mobile #arena .gold-wallet-ico
 #talentsDialog .talent-category .talent-section:not(.skill-open):not(:has(.talent-learned)) .talent-section-heading small{color:#6a7fa3}
 #talentsDialog .talent-category .talent-section:not(.skill-open):not(:has(.talent-learned)) .talent-skill-icon{filter:saturate(.3) brightness(.7)}
 #talentsDialog .talent-category .openable-tree:focus-visible{outline-color:#bcd6ff}
-/* Души: счётчик под золотом и вылет душ из монстра */
+/* Души: счётчик под алмазами и вылет душ из монстра */
 .soul-wallet{position:absolute;right:24px;top:84px;z-index:3;display:flex;align-items:center;gap:10px;padding:7px 18px 7px 9px;min-width:105px;border-radius:30px;background:linear-gradient(135deg,#0c1d22ee,#07120fee);border:1px solid #6fd8ff66;box-shadow:0 0 14px #4fd8ff33,0 4px 14px #0006}
 .soul-wallet-icon{display:grid;place-items:center;width:38px;height:38px}.soul-wallet-icon img{width:38px;height:38px}
 .soul-wallet>div{display:flex;flex-direction:column;gap:2px}
@@ -774,23 +785,24 @@ html.hud-mobile #arena .gold-wallet-icon,html.hud-mobile #arena .gold-wallet-ico
 .soul-wallet.soul-pulse .soul-wallet-icon{animation:soul-pulse .45s ease-out}
 @keyframes soul-pulse{40%{scale:1.35;filter:brightness(1.5)}}
 html.hud-mobile .soul-wallet{padding:5px 12px 5px 6px;min-width:85px}html.hud-mobile .soul-wallet-icon,html.hud-mobile .soul-wallet-icon img{width:28px;height:28px}html.hud-mobile .soul-wallet b{font-size:16px}
-/* Алмазы: плашка слева от золота (placeDiamondWallet ставит её вплотную), размеры — как у золота и душ */
-.diamond-wallet{position:absolute;right:198px;top:12px;z-index:3;display:flex;align-items:center;box-sizing:border-box;width:172px;height:58px;padding:0 16px 0 9px;gap:10px;border-radius:30px;background:linear-gradient(135deg,#0c1d22ee,#07120fee);border:1px solid #6fb8ff77;box-shadow:0 0 14px #3f8cff33,0 4px 14px #0006}
-.diamond-wallet-icon{display:grid;place-items:center;width:40px;height:40px;flex:none}
-.diamond-wallet-icon svg{width:36px;height:36px;filter:drop-shadow(0 0 6px #3f9dffcc)}
-.diamond-wallet>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+/* Алмазы: плашка под золотом, над душами (место — placeWallets), размеры — как у золота и душ */
+.diamond-wallet{position:absolute;right:24px;top:66px;z-index:3;display:flex;align-items:center;box-sizing:border-box;width:172px;height:46px;padding:0 16px 0 9px;gap:10px;border-radius:30px;background:linear-gradient(135deg,#0c1d22ee,#07120fee);border:1px solid #6fb8ff77;box-shadow:0 0 14px #3f8cff33,0 4px 14px #0006}
+.diamond-wallet-icon{display:grid;place-items:center;width:34px;height:34px;flex:none}
+.diamond-wallet-icon svg{width:30px;height:30px;filter:drop-shadow(0 0 6px #3f9dffcc)}
+.diamond-wallet>div{display:flex;flex-direction:column;gap:1px;min-width:0}
 .diamond-wallet-label{font-size:9px;letter-spacing:1.5px;font-weight:800;color:#a9d4ff}
-.diamond-wallet b{font-size:20px;color:#dcefff;font-variant-numeric:tabular-nums;text-shadow:0 0 10px #4f9dff99}
-html.hud-mobile .diamond-wallet{width:148px;height:46px;padding:0 12px 0 6px;gap:8px}
-html.hud-mobile .diamond-wallet-icon{width:30px;height:30px}html.hud-mobile .diamond-wallet-icon svg{width:28px;height:28px}
+.diamond-wallet b{font-size:18px;line-height:1.1;color:#dcefff;font-variant-numeric:tabular-nums;text-shadow:0 0 10px #4f9dff99}
+html.hud-mobile .diamond-wallet{width:148px;height:37px;padding:0 12px 0 6px;gap:8px}
+html.hud-mobile .diamond-wallet-icon{width:27px;height:27px}html.hud-mobile .diamond-wallet-icon svg{width:25px;height:25px}html.hud-mobile .diamond-wallet b{font-size:15px}
 /* Плашки валют справа сверху: одна ширина, высота, иконка и шрифт — ровная колонка */
-#arena .gold-wallet,#arena .soul-wallet{box-sizing:border-box;width:172px;min-width:0;height:58px;padding:0 16px 0 9px;gap:10px}
-#arena .gold-wallet-icon,#arena .gold-wallet-icon .gold-coin,#arena .soul-wallet-icon,#arena .soul-wallet-icon img{width:40px;height:40px}
+#arena .gold-wallet,#arena .soul-wallet{box-sizing:border-box;width:172px;min-width:0;height:46px;padding:0 16px 0 9px;gap:10px}
+#arena .gold-wallet-icon,#arena .gold-wallet-icon .gold-coin,#arena .soul-wallet-icon,#arena .soul-wallet-icon img{width:34px;height:34px}
 #arena .gold-wallet-label,#arena .soul-wallet-label{font-size:9px;letter-spacing:1.5px}
-#arena .gold-wallet b,#arena .soul-wallet b{font-size:20px}
-html.hud-mobile #arena .gold-wallet,html.hud-mobile #arena .soul-wallet{width:148px;height:46px;padding:0 12px 0 6px;gap:8px}
-html.hud-mobile #arena .gold-wallet-icon,html.hud-mobile #arena .gold-wallet-icon .gold-coin,html.hud-mobile #arena .soul-wallet-icon,html.hud-mobile #arena .soul-wallet-icon img{width:30px;height:30px}
-html.hud-mobile #arena .gold-wallet b,html.hud-mobile #arena .soul-wallet b{font-size:16px}
+#arena .gold-wallet b,#arena .soul-wallet b{font-size:18px;line-height:1.1}
+#arena .gold-wallet>div,#arena .soul-wallet>div{gap:1px}
+html.hud-mobile #arena .gold-wallet,html.hud-mobile #arena .soul-wallet{width:148px;height:37px;padding:0 12px 0 6px;gap:8px}
+html.hud-mobile #arena .gold-wallet-icon,html.hud-mobile #arena .gold-wallet-icon .gold-coin,html.hud-mobile #arena .soul-wallet-icon,html.hud-mobile #arena .soul-wallet-icon img{width:27px;height:27px}
+html.hud-mobile #arena .gold-wallet b,html.hud-mobile #arena .soul-wallet b{font-size:15px}
 .soul-fly{position:absolute;left:0;top:0;z-index:8;width:48px;height:48px;pointer-events:none;filter:drop-shadow(0 0 8px #4fd8ffcc)}
 .soul-pop{position:absolute;z-index:8;translate:-50% 0;font:900 22px 'Russo One',Manrope,sans-serif;color:#bfefff;text-shadow:0 0 10px #4fd8ff,0 2px 3px #000;pointer-events:none;animation:soul-pop 1.1s ease-out forwards}
 @keyframes soul-pop{0%{opacity:0;transform:translateY(8px) scale(.7)}15%{opacity:1;transform:scale(1.15)}100%{opacity:0;transform:translateY(-40px)}}
@@ -798,13 +810,11 @@ html.hud-mobile #arena .gold-wallet b,html.hud-mobile #arena .soul-wallet b{font
 #shopDialog{width:min(640px,calc(100% - 24px));max-height:88dvh;overflow:auto}
 .shop-wallet{display:flex;align-items:center;gap:10px;padding:12px 16px;border:1px solid #edc77b44;border-radius:12px;background:#061214;color:#cdbf8c;font-size:13px}
 .shop-wallet b{margin-left:auto;font-size:20px;color:#edc77b}
-.shop-wallet-souls{display:flex;align-items:center;gap:6px;margin-left:16px}.shop-wallet-souls img{width:26px;height:26px}.shop-wallet .shop-wallet-souls b{margin-left:0;color:#bfefff;text-shadow:0 0 8px #4fd8ff88}
+.shop-wallet-souls{display:flex;align-items:center;gap:6px;margin-left:16px}.shop-wallet-souls img{width:26px;height:26px}.shop-wallet-diamonds .diamond-coin{width:24px;height:24px;vertical-align:0;filter:drop-shadow(0 0 5px #3f9dffaa)}.shop-wallet .shop-wallet-souls.shop-wallet-diamonds b{color:#cfe6ff;text-shadow:0 0 8px #3f9dff88}.shop-wallet .shop-wallet-souls b{margin-left:0;color:#bfefff;text-shadow:0 0 8px #4fd8ff88}
 .shop-coin{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe2a0,#d6a744 60%,#8a6220);color:#6d4c1c;font-size:15px}
 /* Вкладки-таблетки: при большом числе разделов переносятся на следующую строку */
-.shop-tabs{display:flex;flex-wrap:wrap;gap:4px;padding:4px;margin:14px 0;border-radius:22px;background:#061214;border:1px solid #7fe6c222}
-html body #shopDialog .shop-tab{flex:1 1 150px;display:flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:7px 12px;border:0!important;border-radius:999px;background:none!important;box-shadow:none;color:#8fb8aa;font-weight:700;font-size:13px;transition:background .2s,color .2s}
-html body #shopDialog .shop-tab:hover{color:#e4f6ee;background:#0e2a2a!important}
-html body #shopDialog .shop-tab.active{color:#062018;background:linear-gradient(135deg,#d4ff7a,#5fe6b6)!important;box-shadow:0 0 8px #9ff28f44}
+.shop-tabs{display:flex;flex-wrap:wrap;margin:14px 0}
+html body #shopDialog .shop-tab{flex:1 1 150px;display:flex;align-items:center;justify-content:center;gap:7px;min-height:38px}
 /* Наборы экипировки: вкладки в заголовке окна; в наборе подземелий слот с предметом основного набора приглушён */
 html body #equipmentDialog .equipment-heading h2{flex:none}
 .equip-tabs{display:flex;gap:4px;padding:4px;margin:0 auto;border-radius:22px;background:#061214;border:1px solid #7fe6c222}
@@ -949,6 +959,27 @@ html body .confirm-dialog .gc-price#resetTalentsSummary{display:inline-flex;flex
 .hp-metal-frame .boss-timer-bar{position:absolute;left:9%;right:9%;bottom:calc(88.3% - 2px);width:auto;height:10px;margin:0;border:solid transparent;border-width:2px 3px 0;border-radius:0;box-shadow:none;overflow:hidden;background:linear-gradient(#100e0a,#100e0a) padding-box,linear-gradient(180deg,#cdbfc4,#6a6068 55%,#3a343d) border-box;clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 100%,0 100%);z-index:2}
 .hp-metal-frame #bossTimerFill{border-radius:0}
 @media(min-width:1101px){.enemy-info{top:14px}.enemy-info .hp-metal-frame{height:52px}}
+/* Кнопки-переключатели и вкладки окон («Гравировка»): шестигранная кнопка с тонкой каймой цвета окна (--chip-acc) или редкости (--fc).
+   Выбранная не заливается: текст и кайма светятся, кнопка чуть крупнее. Выбор — aria-pressed="true" или класс active. */
+html body :is(#upgradeDialog .upg-kind,#upgradeDialog .upg-target,#upgradeDialog .upg-speed button,#chestsDialog .chest-mode button,#collectionDialog .collection-filters button,#anvilDialog .craft-filters button,#talentTreeDialog .spin-mode-buttons button,#anvilDialog .smelt-quick button,#shopDialog .shop-tab,#anvilDialog .anvil-tab){--c:var(--fc,var(--chip-acc,#edc77b));position:relative;isolation:isolate;width:auto;min-height:0;padding:6px 15px;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:color-mix(in srgb,var(--c) 85%,#fff)!important;font-family:inherit;font-weight:700;font-size:12px;line-height:1.2;cursor:pointer;transition:transform .18s ease-out,filter .25s,color .2s,text-shadow .25s}
+html body :is(#upgradeDialog .upg-kind,#upgradeDialog .upg-target,#upgradeDialog .upg-speed button,#chestsDialog .chest-mode button,#collectionDialog .collection-filters button,#anvilDialog .craft-filters button,#talentTreeDialog .spin-mode-buttons button,#anvilDialog .smelt-quick button,#shopDialog .shop-tab,#anvilDialog .anvil-tab)::before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 70%,#fff),color-mix(in srgb,var(--c) 45%,#000));opacity:.75;clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,9px 100%,0 50%);transition:opacity .25s}
+html body :is(#upgradeDialog .upg-kind,#upgradeDialog .upg-target,#upgradeDialog .upg-speed button,#chestsDialog .chest-mode button,#collectionDialog .collection-filters button,#anvilDialog .craft-filters button,#talentTreeDialog .spin-mode-buttons button,#anvilDialog .smelt-quick button,#shopDialog .shop-tab,#anvilDialog .anvil-tab)::after{content:"";position:absolute;inset:1.5px;z-index:-1;background:linear-gradient(180deg,#141c18,#090e0b);clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,8px 100%,0 50%);transition:background .25s}
+html body :is(#upgradeDialog .upg-kind,#upgradeDialog .upg-target,#upgradeDialog .upg-speed button,#chestsDialog .chest-mode button,#collectionDialog .collection-filters button,#anvilDialog .craft-filters button,#talentTreeDialog .spin-mode-buttons button,#anvilDialog .smelt-quick button,#shopDialog .shop-tab,#anvilDialog .anvil-tab):hover:not(:disabled){filter:brightness(1.2)}
+html body :is(#upgradeDialog .upg-kind,#upgradeDialog .upg-target,#upgradeDialog .upg-speed button,#chestsDialog .chest-mode button,#collectionDialog .collection-filters button,#anvilDialog .craft-filters button,#talentTreeDialog .spin-mode-buttons button,#anvilDialog .smelt-quick button,#shopDialog .shop-tab,#anvilDialog .anvil-tab):is([aria-pressed="true"],.active){z-index:1;transform:scale(1.1);color:color-mix(in srgb,var(--c) 35%,#fff)!important;text-shadow:0 0 6px var(--c),0 0 12px color-mix(in srgb,var(--c) 60%,transparent);filter:drop-shadow(0 0 3px var(--c)) drop-shadow(0 0 7px color-mix(in srgb,var(--c) 55%,transparent))}
+html body :is(#upgradeDialog .upg-kind,#upgradeDialog .upg-target,#upgradeDialog .upg-speed button,#chestsDialog .chest-mode button,#collectionDialog .collection-filters button,#anvilDialog .craft-filters button,#talentTreeDialog .spin-mode-buttons button,#anvilDialog .smelt-quick button,#shopDialog .shop-tab,#anvilDialog .anvil-tab):is([aria-pressed="true"],.active):hover{filter:drop-shadow(0 0 3px var(--c)) drop-shadow(0 0 7px color-mix(in srgb,var(--c) 55%,transparent)) brightness(1.1)}
+html body :is(#upgradeDialog .upg-kind,#upgradeDialog .upg-target,#upgradeDialog .upg-speed button,#chestsDialog .chest-mode button,#collectionDialog .collection-filters button,#anvilDialog .craft-filters button,#talentTreeDialog .spin-mode-buttons button,#anvilDialog .smelt-quick button,#shopDialog .shop-tab,#anvilDialog .anvil-tab):is([aria-pressed="true"],.active)::before{opacity:1;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 40%,#fff),var(--c))}
+html body :is(#upgradeDialog .upg-kind,#upgradeDialog .upg-target,#upgradeDialog .upg-speed button,#chestsDialog .chest-mode button,#collectionDialog .collection-filters button,#anvilDialog .craft-filters button,#talentTreeDialog .spin-mode-buttons button,#anvilDialog .smelt-quick button,#shopDialog .shop-tab,#anvilDialog .anvil-tab):is([aria-pressed="true"],.active)::after{background:linear-gradient(180deg,color-mix(in srgb,var(--c) 16%,#121a15),#090e0b)}
+html body :is(#upgradeDialog .upg-kind,#upgradeDialog .upg-target,#upgradeDialog .upg-speed button,#chestsDialog .chest-mode button,#collectionDialog .collection-filters button,#anvilDialog .craft-filters button,#talentTreeDialog .spin-mode-buttons button,#anvilDialog .smelt-quick button,#shopDialog .shop-tab,#anvilDialog .anvil-tab):disabled{opacity:.4;cursor:default;filter:none}
+/* Вкладки окон: крупнее, растянуты по ширине ряда; широкие увеличиваются меньше, чтобы не наезжать на соседей. Ряд вкладок без подложки. */
+html body dialog :is(#shopDialog .shop-tab,#anvilDialog .anvil-tab){min-height:34px;font-size:13px;padding:7px 18px}
+html body dialog :is(#shopDialog .shop-tab,#anvilDialog .anvil-tab):is([aria-pressed="true"],.active){transform:scale(1.04)}
+html body dialog :is(#shopDialog .shop-tab,#anvilDialog .anvil-tab)::before{clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,12px 100%,0 50%)}
+html body dialog :is(#shopDialog .shop-tab,#anvilDialog .anvil-tab)::after{clip-path:polygon(11px 0,calc(100% - 11px) 0,100% 50%,calc(100% - 11px) 100%,11px 100%,0 50%)}
+html body dialog :is(#shopDialog .shop-tabs,#anvilDialog .anvil-tabs){gap:8px;padding:4px 2px;border:0;border-radius:0;background:none}
+html body #anvilDialog .smelt-quick button{--fc:var(--rc)}
+html body #upgradeDialog{--chip-acc:#8fc0ff}
+html body #shopDialog{--chip-acc:#8fe6b0}
+@media (prefers-reduced-motion:reduce){html body :is(#upgradeDialog .upg-kind,#upgradeDialog .upg-target,#upgradeDialog .upg-speed button,#chestsDialog .chest-mode button,#collectionDialog .collection-filters button,#anvilDialog .craft-filters button,#talentTreeDialog .spin-mode-buttons button,#anvilDialog .smelt-quick button,#shopDialog .shop-tab,#anvilDialog .anvil-tab){transition:none}}
 </style>
 </head>
 <body>
@@ -1006,7 +1037,7 @@ html body .confirm-dialog .gc-price#resetTalentsSummary{display:inline-flex;flex
 <section class="admin-section"><h3>Ресурсы и развитие</h3><label for="adminPoints">Очки талантов</label><div class="admin-row"><input id="adminPoints" type="number" min="1" max="1000000" step="1" value="1"><button id="adminAddPoints">Добавить</button></div><label for="adminHeroPoints">Очки прокачки героя</label><div class="admin-row"><input id="adminHeroPoints" type="number" min="1" max="1000000" step="1" value="1"><button id="adminAddHeroPoints">Добавить</button></div><label for="adminGold">Золото</label><div class="admin-row"><input id="adminGold" type="number" min="0.01" max="1000000" step="0.01" value="100"><button id="adminAddGold">Добавить</button></div><label for="adminSouls">Души</label><div class="admin-row"><input id="adminSouls" type="number" min="1" max="1000000" step="1" value="10"><button id="adminAddSouls">Добавить</button></div><label for="adminDiamonds">Алмазы</label><div class="admin-row"><input id="adminDiamonds" type="number" min="1" max="1000000" step="1" value="10"><button id="adminAddDiamonds">Добавить</button></div><label for="adminXp">Опыт</label><div class="admin-row"><input id="adminXp" type="number" min="1" max="1000000" step="1" value="100"><button id="adminAddXp">Добавить</button></div></section>
 <section class="admin-section"><h3>Навыки и мана</h3><div class="admin-quick"><button id="adminRestoreMana">Восстановить ману</button><button id="adminResetCooldowns">Сбросить перезарядки</button><button id="adminUnlockRapid">Открыть Скоростную атаку</button><button id="adminUnlockPower">Открыть Мощный удар</button><button id="adminUnlockAim">Открыть Меткий выстрел</button><button id="adminReadyChest">Подготовить сундук</button></div></section>
 <section class="admin-section"><h3>Этапы</h3><label for="adminZone">Перейти в начало этапа</label><div class="admin-row"><input id="adminZone" type="number" min="1" max="10000000" step="1" value="1"><button id="adminGoZone">Перейти</button></div></section><p id="adminStatus" role="status"></p></dialog>
-<dialog id="shopDialog" aria-labelledby="shopTitle"><div class="equipment-heading"><div><div class="talents-eyebrow">ЛАВКА ТОРГОВЦА</div><h2 id="shopTitle">Магазин</h2></div><button id="closeShop" aria-label="Закрыть магазин">×</button></div><div class="shop-wallet" aria-label="Твоё золото"><span class="shop-coin" aria-hidden="true"><img class="gold-coin" src="assets/coin-gold.svg" alt="" aria-hidden="true"></span><span>Твоё золото</span><b id="shopGold">0</b><span class="shop-wallet-souls" title="Твои души"><img src="assets/soul.svg" alt=""><b id="shopSouls">0</b></span></div><div id="shopTabs" class="shop-tabs" role="tablist" aria-label="Разделы магазина"></div><div id="shopSections"></div><p id="shopStatus" class="shop-status" role="status"></p></dialog>
+<dialog id="shopDialog" aria-labelledby="shopTitle"><div class="equipment-heading"><div><div class="talents-eyebrow">ЛАВКА ТОРГОВЦА</div><h2 id="shopTitle">Магазин</h2></div><button id="closeShop" aria-label="Закрыть магазин">×</button></div><div class="shop-wallet" aria-label="Твоё золото"><span class="shop-coin" aria-hidden="true"><img class="gold-coin" src="assets/coin-gold.svg" alt="" aria-hidden="true"></span><span>Твоё золото</span><b id="shopGold">0</b><span class="shop-wallet-souls" title="Твои души"><img src="assets/soul.svg" alt=""><b id="shopSouls">0</b></span><span class="shop-wallet-souls shop-wallet-diamonds" title="Твои алмазы"><b id="shopDiamonds">0</b></span></div><div id="shopTabs" class="shop-tabs" role="tablist" aria-label="Разделы магазина"></div><div id="shopSections"></div><p id="shopStatus" class="shop-status" role="status"></p></dialog>
 <dialog id="chestRewardDialog" aria-labelledby="chestRewardTitle"><h2 id="chestRewardTitle">Награда из сундука</h2><div id="rewardRow" class="reward-row"><button id="rewardCard" class="reward-card" aria-label="Раскрыть предмет"><span class="reward-question">?</span></button></div><p id="rewardHint">Нажми на карточку, чтобы раскрыть предмет</p><button id="revealAllRewards" type="button" hidden>Раскрыть все</button><button id="closeReward">Забрать</button></dialog>
 <dialog id="gameConfirmDialog" class="confirm-dialog" aria-labelledby="gameConfirmTitle"><div class="gc-top"><div class="gc-card" id="gameConfirmCard" hidden></div><div class="gc-body"><h2 id="gameConfirmTitle"></h2><p id="gameConfirmText" class="gc-text"></p><div class="gc-warn" id="gameConfirmWarn" hidden><span aria-hidden="true">⚠</span><span></span></div></div></div><div class="gc-foot"><span class="gc-price" id="gameConfirmPrice" hidden></span><div class="gc-btns"><button id="gameConfirmCancel" autofocus>Отмена</button><button id="gameConfirmOk" class="gc-ok"></button></div></div></dialog>
 <dialog id="resetTalentsDialog" class="confirm-dialog" aria-labelledby="resetTalentsTitle"><div class="gc-top"><div class="gc-body"><h2 id="resetTalentsTitle">Сбросить все таланты?</h2><p class="gc-text">Уровни талантов во всех ветках обнулятся, открытые навыки останутся.</p></div></div><div class="gc-foot"><span class="gc-price" id="resetTalentsSummary"></span><div class="gc-btns"><button id="cancelResetTalents" autofocus>Отмена</button><button id="confirmResetTalents" class="gc-ok">Сбросить</button></div></div></dialog>
@@ -1213,7 +1244,7 @@ const skillUnlockers=[()=>{if(rapidUnlocked||!spendSkillUnlock(0))return;rapidUn
 function skillUnlockHint(index){const need=skillUnlockLevel(index);return playerLevel<need?'Откроется на '+need+' уровне':'Нажми, чтобы открыть · бесплатно';}
 // Опыт на переход с уровня level на следующий: 100 на 1 уровне, каждый следующий на 15% больше.
 function xpRequired(level=playerLevel){return Math.round(100*1.15**(level-1));}
-function gainExperience(monsterHealth){playerXp=Number((playerXp+monsterHealth*.2).toFixed(2));let up=false;while(playerXp>=xpRequired()){playerXp=Number((playerXp-xpRequired()).toFixed(2));playerLevel++;talentPoints++;heroPoints++;up=true;}if(up){updateSkillLocks();autoUnlockSkills();}}
+function gainExperience(monsterHealth){playerXp=Number((playerXp+monsterHealth*.2*(window.xpGainMultiplier?.()??1)).toFixed(2));let up=false;while(playerXp>=xpRequired()){playerXp=Number((playerXp-xpRequired()).toFixed(2));playerLevel++;talentPoints++;heroPoints++;up=true;}if(up){updateSkillLocks();autoUnlockSkills();}}
 const TALENT_POINT_ICON='<img class="talent-point-icon" src="assets/talent-point.webp" alt="" aria-hidden="true">';
 const HERO_POINT_ICON='<img class="hero-point-icon" src="assets/hero-point.webp" alt="" aria-hidden="true">';
 function renderExperience(){$('heroLevel').textContent=playerLevel;$('heroLevelBadge').textContent=playerLevel;const needed=xpRequired();$('heroXpBar').style.setProperty('--hero-xp',Math.min(100,playerXp/needed*100)+'%');$('heroXpBar').title='Опыт: '+formatNumber(playerXp,2)+' / '+formatNumber(needed,0);$('heroXpBar').setAttribute('aria-valuemax',needed);$('heroXpBar').setAttribute('aria-valuenow',playerXp);$('talentPointsBadge').innerHTML=TALENT_POINT_ICON+talentPoints;$('talentPointsBadge').hidden=talentPoints<=0;$('heroPointsBadge').innerHTML=HERO_POINT_ICON+heroPoints;$('heroPointsBadge').hidden=heroPoints<=0;document.getElementById('heroXpBar').title='Прокачка героя'+(heroPoints>0?' — свободных очков: '+heroPoints:'');$('openTalents').setAttribute('aria-label','Древо талантов'+(talentPoints>0?' — свободных очков: '+talentPoints:''));document.querySelectorAll('.available-talent-points').forEach(el=>el.innerHTML=TALENT_POINT_ICON+'Очки талантов: <b>'+talentPoints+'</b>');}
@@ -1223,12 +1254,13 @@ function loadExperience(saved){heroPoints=Number.isSafeInteger(saved.heroPoints)
  if(saved.heavyCost!==2&&rapidDamageRank>0){heavyRefunded+=rapidDamageRank;rapidDamageRank=0;}playerLevel=Number.isSafeInteger(saved.playerLevel)&&saved.playerLevel>=1?saved.playerLevel:1;playerXp=Number.isFinite(saved.playerXp)&&saved.playerXp>=0&&saved.playerXp<xpRequired()?saved.playerXp:0;talentPoints=Number.isSafeInteger(saved.talentPoints)&&saved.talentPoints>=0?saved.talentPoints:0;}
 // Короткая запись больших чисел: до 100 000 как есть, дальше 100.0к, 1.5м, 2.3б, 4.0т, а от 1000 триллионов — экспонента (7.5e+20).
 // Номер этапа в кружке: длинное число уменьшается, чтобы влезть в круг (с запасом ~18% по ширине).
-// Алмазы — третья валюта: целое число diamonds, хранится в прогрессе рядом с душами. Плашка стоит слева от золота,
-// вплотную к нему (placeDiamondWallet: золото можно сдвинуть, а ширина плашек зависит от размера экрана).
-// Пока алмазы ничем не выдаются и ни на что не тратятся: изменить их число можно только через addDiamonds (админ-панель).
+// Алмазы — третья валюта: целое число diamonds, хранится в прогрессе рядом с душами.
+// Плашки справа сверху стоят столбиком под золотом: алмазы, затем души (placeWallets: золото можно сдвинуть,
+// а размер плашек зависит от экрана). Изменить число алмазов можно только через addDiamonds.
 function addDiamonds(amount){diamonds=Math.max(0,diamonds+Math.floor(Number(amount)||0));saveProgress();render();}
-function placeDiamondWallet(){const goldWallet=document.querySelector('.gold-wallet'),wallet=$('diamondWallet');if(!goldWallet||!wallet||!goldWallet.offsetWidth)return;wallet.style.top=goldWallet.offsetTop+'px';wallet.style.right=(parseFloat(getComputedStyle(goldWallet).right)||0)+goldWallet.offsetWidth+10+'px';}
-addEventListener('resize',placeDiamondWallet);
+const WALLET_GAP=8;
+function placeWallets(){const goldWallet=document.querySelector('#arena .gold-wallet');if(!goldWallet||!goldWallet.offsetWidth)return;const right=getComputedStyle(goldWallet).right;let top=goldWallet.offsetTop+goldWallet.offsetHeight+WALLET_GAP;for(const id of ['diamondWallet','soulWallet','runeWallet']){const wallet=$(id);if(!wallet)continue;wallet.style.top=top+'px';wallet.style.right=right;top+=wallet.offsetHeight+WALLET_GAP;}}
+addEventListener('resize',placeWallets);
 function fitStageNumber(circle,value){
  const text=String(value);let span=circle.querySelector('.stage-num');
  if(!span){circle.textContent='';span=document.createElement('span');span.className='stage-num';circle.append(span);}
@@ -1240,7 +1272,7 @@ function fitStageNumber(circle,value){
 function formatNumber(value,digits=1){const n=Number(value)||0;return value instanceof Big&&value.e>=5||Math.abs(n)>=1e5?formatAmount(value):Number(n.toFixed(digits)).toLocaleString('ru-RU');}
 function formatAmount(value){if(value instanceof Big&&value.e>=15)return (Math.floor(value.m*10)/10).toFixed(1)+'E+'+value.e;const n=Number(value)||0,a=Math.abs(n);if(a<1e5)return String(Number(n.toFixed(2)));if(a>=1e15)return n.toExponential(1).toUpperCase();const [d,s]=a>=1e12?[1e12,'Т']:a>=1e9?[1e9,'Б']:a>=1e6?[1e6,'М']:[1e3,'К'];return (Math.floor(n/d*10)/10).toFixed(1)+s;}
 const MAX_MANA=100,MANA_REGEN=.5,RAPID_MANA_COST=10;
-// Источники бонусов к характеристикам: надетые предметы, древо прокачки героя и собранные комплекты.
+// Источники бонусов к характеристикам: надетые предметы, древо прокачки героя и собранные комплекты (в подземелье — только предметы).
 // Надетые — wornItems(): в лесу основной набор, в подземелье набор для подземелий (см. dungeonEquipped).
 // В подземелье все надетые предметы считаются предметами 1-го уровня: рост характеристик за уровень снимается
 // (выпавшее значение делится на statGrowth), бонус кузницы остаётся. Сам предмет не меняется — это взгляд на время подземелья.
@@ -1254,20 +1286,31 @@ function levelOneItem(item){
 }
 // Вход в подземелье и выход меняют характеристики (уровни предметов, «Прокачка»): панель урона и окна пересчитываются.
 {let wasInDungeon=false;setInterval(()=>{const now=inDungeon();if(now===wasInDungeon)return;wasInDungeon=now;render();if(typeof renderDamagePlaque==='function')renderDamagePlaque();},250);}
-// Предмет в подземелье: характеристики 1-го уровня плюс бонусы звёзд (1-я звезда — урон предмета, 2-я — остальные характеристики).
+// Предмет в подземелье: характеристики 1-го уровня плюс бонусы звёзд (1-я звезда — урон предмета или его самоцветы, 2-я — одна вторичная характеристика).
 function dungeonItemStats(item){const flat=levelOneItem(item);return window.starBonuses?.boost(flat,item)||flat;}
-function bonusSources(){const worn=wornItems();return [...(inDungeon()?worn.map(dungeonItemStats):worn),...(window.heroTreeBonus?[window.heroTreeBonus()]:[]),...(window.setCollectionBonus?[window.setCollectionBonus()]:[]),...(window.gemBonus?[window.gemBonus()]:[])];}
+// В подземелье характеристики дают только надетые предметы: их собственные свойства (1-го уровня, с бонусами звёзд)
+// и вставленные в них самоцветы. «Путь героя» и бонусы собранных комплектов там не действуют (как и «Прокачка» — см. hero-upgrades.js).
+function bonusSources(){const worn=wornItems(),gems=window.gemBonus?[window.gemBonus()]:[];
+ if(inDungeon())return [...worn.map(dungeonItemStats),...gems];
+ return [...worn,...(window.heroTreeBonus?[window.heroTreeBonus()]:[]),...(window.setCollectionBonus?[window.setCollectionBonus()]:[]),...gems];}
 function maxMana(){return MAX_MANA+bonusSources().reduce((sum,item)=>sum+(item?.maxMana||0),0);}
 let mana=100,manaUpdatedAt=Date.now(),manaSavedAt=Date.now();
 // Восстановление маны в секунду: база MANA_REGEN плюс manaRegen предметов, комплектов и пути героя,
 // умноженные на 1 + manaRegenPercent/100 (аметисты; их проценты складываются).
-function manaRegen(){const sources=bonusSources(),sum=key=>sources.reduce((n,item)=>n+(item?.[key]||0),0);return (MANA_REGEN+sum('manaRegen'))*(1+sum('manaRegenPercent')/100);}
+function manaRegenBase(){const sources=bonusSources(),sum=key=>sources.reduce((n,item)=>n+(item?.[key]||0),0);return (MANA_REGEN+sum('manaRegen'))*(1+sum('manaRegenPercent')/100);}
+// Зелье регенерации маны (regenPotion, ниже у круга зелий) умножает всё восстановление на 1 + regen/100.
+function manaRegen(){return manaRegenBase()*regenPotionFactor();}
 // Мана за использование навыка (не за секунду работы). В подземелье уникальный эффект 5-й звезды даёт шанс не потратить её.
 function spendSkillMana(cost){
  if(window.starBonuses?.freeCast()){$('message').textContent='Звезда предмета: мана на навык не потрачена.';return;}
  mana=Number((mana-cost).toFixed(6));
 }
-function regenerateMana(){const now=Date.now();mana=Math.min(maxMana(),mana+Math.max(0,now-manaUpdatedAt)/1000*manaRegen());manaUpdatedAt=now;}
+// Если зелье регенерации закончилось посреди промежутка (вкладка была свёрнута, игра закрыта), усиление считается только до его конца.
+function regenerateMana(){
+ const now=Date.now(),from=manaUpdatedAt,base=manaRegenBase(),boostedUntil=Math.min(now,regenPotion?.endsAt||0);
+ const gain=Math.max(0,now-from)/1000*base+Math.max(0,boostedUntil-from)/1000*base*(regenPotionFactor(true)-1);
+ mana=Math.min(maxMana(),mana+gain);manaUpdatedAt=now;
+}
 let lastManaVisual=100;
 function renderMana(){regenerateMana();$('manaFill').style.transition=mana>lastManaVisual?'width .65s cubic-bezier(.2,.65,.3,1)':'width .12s ease-out';$('manaFill').style.width=(mana/maxMana()*100)+'%';lastManaVisual=mana;$('manaValue').textContent=Number(mana.toFixed(1)).toLocaleString('ru-RU')+' / '+maxMana();$('manaRegenValue').textContent='+'+manaRegen().toLocaleString('ru-RU',{maximumFractionDigits:2})+' / с';$('manaBar').setAttribute('aria-valuemax',maxMana());$('manaBar').setAttribute('aria-valuenow',mana.toFixed(1));}
 setInterval(()=>{renderMana();if(Date.now()-manaSavedAt>=5000){saveProgress();manaSavedAt=Date.now();}},100);
@@ -1359,7 +1402,7 @@ function updateLocation(){
  const locationIndex=Math.floor((zone-1)/100);$('arena').classList.toggle('location-2',locationIndex===1);$('arena').classList.toggle('location-3',locationIndex===2);$('arena').classList.toggle('location-4',locationIndex===3);$('arena').classList.toggle('location-5',locationIndex===4);
  if(!window.dungeonApi?.active()){const title=document.querySelector('.topbar .zone'),text='✦   '+locationName();if(title.textContent!==text)title.textContent=text;}
 }
-function render(){updateTalentResetButtons();updateHealthTrail();renderExperience();updateRapidUI();updateLocation();const inDungeon=window.dungeonApi?.active();if(!inDungeon){const boss=maxHp===enemyHealth(zone,stageMonsters());$('arena').classList.toggle('boss-fight',boss);renderForestEnemy(boss);document.querySelector('.enemy-type').firstChild.textContent=boss?(zone%5===0?'БОСС · УР. ':'МИНИ-БОСС · УР. '):'ОБЫЧНЫЙ ПРОТИВНИК · УР. ';} $('health').textContent=formatNumber(Big.of(hp,hpExp),1)+' / '+formatNumber(Big.of(maxHp,hpExp),1)+' ('+(hp>0?Math.max(.1,Math.ceil(hp/maxHp*1000-1e-9)/10):0).toLocaleString('ru-RU',{minimumFractionDigits:1,maximumFractionDigits:1})+'%)';$('fill').style.width=(hp/maxHp*100)+'%';$('hpBar').setAttribute('aria-valuemax',maxHp);$('hpBar').setAttribute('aria-valuenow',hp);$('gold').textContent=formatAmount(gold);$('gold').title=gold.toLocaleString('ru-RU');$('shopGold').textContent=formatAmount(gold);$('souls').textContent=formatAmount(souls-soulsInFlight);$('diamonds').textContent=formatAmount(diamonds);placeDiamondWallet();fitStageNumber($('wave'),zone);fitStageNumber($('previousStage'),zone>1?zone-1:'—');$('previousStage').style.visibility=zone>1?'visible':'hidden';$('previousStageDot').style.visibility=zone>1?'visible':'hidden';fitStageNumber($('nextStage'),zone+1);$('wave').classList.toggle('boss-stage-glow',zone%5===0);$('nextStage').classList.toggle('boss-stage-glow',(zone+1)%5===0);$('wave').setAttribute('aria-label','Текущий этап '+zone);$('level').textContent=1;$('shopSouls').textContent=formatAmount(souls);if(inDungeon)window.dungeonApi.renderEnemy();else window.dungeonApi?.refresh(); if(storageAvailable)saveProgress(); }
+function render(){updateTalentResetButtons();updateHealthTrail();renderExperience();updateRapidUI();updateLocation();const inDungeon=window.dungeonApi?.active();if(!inDungeon){const boss=maxHp===enemyHealth(zone,stageMonsters());$('arena').classList.toggle('boss-fight',boss);renderForestEnemy(boss);document.querySelector('.enemy-type').firstChild.textContent=boss?(zone%5===0?'БОСС · УР. ':'МИНИ-БОСС · УР. '):'ОБЫЧНЫЙ ПРОТИВНИК · УР. ';} $('health').textContent=formatNumber(Big.of(hp,hpExp),1)+' / '+formatNumber(Big.of(maxHp,hpExp),1)+' ('+(hp>0?Math.max(.1,Math.ceil(hp/maxHp*1000-1e-9)/10):0).toLocaleString('ru-RU',{minimumFractionDigits:1,maximumFractionDigits:1})+'%)';$('fill').style.width=(hp/maxHp*100)+'%';$('hpBar').setAttribute('aria-valuemax',maxHp);$('hpBar').setAttribute('aria-valuenow',hp);$('gold').textContent=formatAmount(gold);$('gold').title=gold.toLocaleString('ru-RU');$('shopGold').textContent=formatAmount(gold);$('souls').textContent=formatAmount(souls-soulsInFlight);$('diamonds').textContent=formatAmount(diamonds);placeWallets();fitStageNumber($('wave'),zone);fitStageNumber($('previousStage'),zone>1?zone-1:'—');$('previousStage').style.visibility=zone>1?'visible':'hidden';$('previousStageDot').style.visibility=zone>1?'visible':'hidden';fitStageNumber($('nextStage'),zone+1);$('wave').classList.toggle('boss-stage-glow',zone%5===0);$('nextStage').classList.toggle('boss-stage-glow',(zone+1)%5===0);$('wave').setAttribute('aria-label','Текущий этап '+zone);$('level').textContent=1;$('shopSouls').textContent=formatAmount(souls);paintShopDiamonds();if(inDungeon)window.dungeonApi.renderEnemy();else window.dungeonApi?.refresh(); if(storageAvailable)saveProgress(); }
 // Кнопка «Атаковать» включает и выключает автоатаку: удары идут сами, но перезарядка у них на 20% дольше.
 // Автоатака бьёт и при открытых окнах. Клик по врагу и пробел по-прежнему бьют вручную с обычной перезарядкой.
 const AUTO_ATTACK_KEY='forest-frontier-auto-attack-v1',AUTO_COOLDOWN_SCALE=1.2;
@@ -1453,27 +1496,31 @@ function showRapidRibbon(swing,critical){
 }
 
 // Цифры урона: 1,05 с; у мощного удара, снайперского выстрела и полного залпа теневого обстрела — 1,4 с (флаг ставит сам навык).
-let longDamageFloat=false,bleedFloat=false,forceCrit=false,hitThroughWindows=false;// hitThroughWindows — удар автоматического навыка (Град стрел, Вихрь) проходит и при открытых окнах
+let longDamageFloat=false,bleedFloat=false,forceCrit=false,hitThroughWindows=false,lastStrikeCrit=false;// hitThroughWindows — удар автоматического навыка (Град стрел, Вихрь) проходит и при открытых окнах
 // bleedFloat — цифры урона кровотечения (debuffs.js); forceCrit — удар всегда критический (мощный удар, снайперский выстрел)
 // Удар навыка дальнего боя (Меткий выстрел, Теневой обстрел, Снайперский выстрел, Град стрел) наносится через rangedStrike:
 // пока он идёт, rangedSkillHit > 0, и «Метка охотника» добавляет свой урон только таким ударам.
 let rangedSkillHit=0;function rangedStrike(fn){rangedSkillHit++;try{return fn();}finally{rangedSkillHit--;}}
+// Удар навыка магии — так же через обёртку magicStrike: по ней цифра урона красится в цвет магии (класс .magic-float).
+// Цвет цифры: обычная атака — белый, навыки ближнего боя — .melee-float, дальнего — .ranged-float, магии — .magic-float;
+// удары со своим видом (кровотечение, готовое число урона — фантомные копии и лёд, урон по броне) красятся своими классами.
+let magicSkillHit=0;function magicStrike(fn){magicSkillHit++;try{return fn();}finally{magicSkillHit--;}}
 function attack(skillStrike=false,damageScale=null,quiet=false,auto=false,fixedDamage=null,suppressHurt=false){
  lastStrikeDamage=0;checkBossTimer();
  // Автоатака бьёт и при открытых окнах — пока игрок её не выключит.
  if(auto&&(locked||Date.now()<cooldownUntil))return;
  if(!auto&&(locked||!hitThroughWindows&&($('shopDialog').open||$('talentsDialog').open||$('characterStatsDialog').open||$('itemActionsDialog').open||$('inventoryDialog').open||$('equipmentDialog').open||(!skillStrike&&Date.now()<cooldownUntil)||$('settingsDialog').open||$('resetDialog').open||$('chestsDialog')?.open)))return;
- const stats=combatStats();if(!skillStrike)cooldownUntil=Date.now()+2000/(1+stats.speed/100)*(auto?AUTO_COOLDOWN_SCALE:1);updateAttackButton();const rapidCrit=skillStrike&&rapidSlashing&&rapidCritRank>0&&fixedDamage==null&&damageScale==null,crit=fixedDamage==null&&(forceCrit||Math.random()<stats.crit),damage=fixedDamage??Number((stats.damage*(crit?(rapidCrit?rapidCritMultiplier(stats.multiplier):stats.multiplier):1)*(damageScale??(skillStrike?(1+heavyBonus(rapidDamageRank))*(rapidSlashing?window.skillPower?.(0)??1:1):1))*(window.dungeonApi?.damageFactor()??1)*(skillStrike?window.skillDamageBoost?.()??1:1)).toFixed(2));const struck=window.dungeonApi?.armorHit?.(damage)??{hp:damage,shown:damage};hp=Math.max(0,hp-struck.hp/10**hpExp);lastStrikeDamage=damage;
+ const stats=combatStats();if(!skillStrike)cooldownUntil=Date.now()+2000/(1+stats.speed/100)*(auto?AUTO_COOLDOWN_SCALE:1);updateAttackButton();const rapidCrit=skillStrike&&rapidSlashing&&rapidCritRank>0&&fixedDamage==null&&damageScale==null,crit=fixedDamage==null&&(forceCrit||Math.random()<stats.crit),damage=(window.incomingDamageFactor?.()??1)*(fixedDamage??Number((stats.damage*(crit?(rapidCrit?rapidCritMultiplier(stats.multiplier):stats.multiplier):1)*(damageScale??(skillStrike?(1+heavyBonus(rapidDamageRank))*(rapidSlashing?window.skillPower?.(0)??1:1):1))*(window.dungeonApi?.damageFactor()??1)*(skillStrike?window.skillDamageBoost?.()??1:1)).toFixed(2)));const struck=window.dungeonApi?.armorHit?.(damage)??{hp:damage,shown:damage};hp=Math.max(0,hp-struck.hp/10**hpExp);lastStrikeDamage=damage;lastStrikeCrit=crit;
  // Уникальный эффект 5-й звезды: базовый удар (не навык) дополнительно снимает долю текущего здоровья врага — когда брони уже нет.
  if(!skillStrike&&damageScale==null&&fixedDamage==null&&!struck.armor&&hp>0){const cut=window.starBonuses?.hpCut()||0;if(cut>0){const extra=hp*cut/100;hp=Math.max(0,hp-extra);lastStrikeDamage=Number((damage+extra*10**hpExp).toFixed(2));}}
  // Взмах меча — анимация обычной атаки. У ударов навыков своя анимация, поэтому взмах им не нужен; исключение — «Скоростная атака»: её ленты рисует тот же showSlash.
  if(!suppressHurt)showMonsterHurt();if(!quiet&&(!skillStrike||rapidSlashing&&damageScale==null&&fixedDamage==null))showSlash(crit);
- if(settings.damage){const pop=document.createElement('div');pop.className='float'+(longDamageFloat?' long-float':'')+(bleedFloat?' bleed-float':'')+(crit?' crit':'')+(fixedDamage!==null&&!bleedFloat?' phantom-float':'')+(struck.armor?' armor-float':'');pop.textContent=formatAmount(struck.shown)+(crit?'!':'');pop.style.marginLeft=(Math.random()*70-35)+'px';$('arena').append(pop);setTimeout(()=>pop.remove(),longDamageFloat?1500:1125);}
+ if(settings.damage){const pop=document.createElement('div');pop.className='float'+(longDamageFloat?' long-float':'')+(bleedFloat?' bleed-float':'')+(crit?' crit':'')+(skillStrike&&!bleedFloat&&fixedDamage===null&&!struck.armor?(rangedSkillHit>0?' ranged-float':magicSkillHit>0?' magic-float':' melee-float'):'')+(fixedDamage!==null&&!bleedFloat?' phantom-float':'')+(struck.armor?' armor-float':'');pop.textContent=formatAmount(struck.shown)+(crit?'!':'');pop.style.marginLeft=(Math.random()*70-35)+'px';$('arena').append(pop);setTimeout(()=>pop.remove(),longDamageFloat?1500:1125);}
  if(settings.animations&&damageScale!==10&&!quiet){$('monster').classList.remove('hit');void $('monster').offsetWidth;$('monster').classList.add('hit');setTimeout(()=>$('monster').classList.remove('hit'),120);}
  $('message').textContent=!settings.damage?'Бой продолжается.':crit?'Критический удар! Нанесено '+formatAmount(struck.shown)+' урона.':'Ты наносишь '+formatAmount(struck.shown)+' урона'+(struck.armor?' по броне.':'.');
  if(hp===0){enemySerial++;window.debuffs?.clear();}if(hp===0)window.powerShotApi?.onKill(isTimedBoss()||!!window.dungeonApi?.active());
- if(hp===0&&window.dungeonApi?.active()){showMonsterDeath();window.dungeonApi.onBossKilled();render();return;}
- if(hp===0){showMonsterDeath();gainExperience(enemyExperience());const reward=goldGain(enemyGold(zone,zoneKills));const boss=zoneKills===stageMonsters(),soulGain=boss?(zone%5===0?5:2):1;souls+=soulGain;const bossPotion=boss&&zone%5===0&&!window.dungeonApi?.active?.();if(bossPotion)addManaPotions('small',1);dropSouls(soulGain);locked=true;kills++;if(boss){zone++;zoneKills=0;bossDeadline=0;window.chestStock?.onStageCleared?.(zone-1);}else{zoneKills++;if(isTimedBoss())bossDeadline=Date.now()+bossTimeLimit()+500;}addGold(reward);$('message').textContent='Победа! +'+formatAmount(reward)+' золота'+(bossPotion?' и зелье маны':'')+'. Следующий противник уже близко…';const pierce=pierceRank>0&&rapidSlashing&&fixedDamage===null?pierceSkip():null;if(pierce){pierce.gold=goldGain(pierce.gold);addGold(pierce.gold);$('message').textContent='Удар насквозь! Пропущено монстров: '+pierce.skipped+', +'+formatAmount(reward.add(pierce.gold))+' золота.';}enemyTimer=setTimeout(()=>{setForestEnemy();if(isTimedBoss())bossDeadline=Date.now()+bossTimeLimit();locked=false;updateAttackButton();$('message').textContent='Новый слизень появился на тропе. В бой!';render()},500);}
+ if(hp===0&&window.dungeonApi?.active()){showMonsterDeath();window.onEnemyKilled?.(true);window.dungeonApi.onBossKilled();render();return;}
+ if(hp===0){showMonsterDeath();gainExperience(enemyExperience());const reward=goldGain(enemyGold(zone,zoneKills));const boss=zoneKills===stageMonsters(),soulGain=boss?(zone%5===0?5:2):1;souls+=soulGain;const bossPotion=boss&&zone%5===0&&!window.dungeonApi?.active?.();if(bossPotion)addManaPotions('small',1);dropSouls(soulGain);locked=true;kills++;if(boss){zone++;zoneKills=0;bossDeadline=0;window.chestStock?.onStageCleared?.(zone-1);}else{zoneKills++;if(isTimedBoss())bossDeadline=Date.now()+bossTimeLimit()+500;}addGold(reward);$('message').textContent='Победа! +'+formatAmount(reward)+' золота'+(bossPotion?' и зелье маны':'')+'. Следующий противник уже близко…';const pierce=pierceRank>0&&rapidSlashing&&fixedDamage===null?pierceSkip():null;if(pierce){pierce.gold=goldGain(pierce.gold);addGold(pierce.gold);$('message').textContent='Удар насквозь! Пропущено монстров: '+pierce.skipped+', +'+formatAmount(reward.add(pierce.gold))+' золота.';}window.onEnemyKilled?.(boss);enemyTimer=setTimeout(()=>{setForestEnemy();if(isTimedBoss())bossDeadline=Date.now()+bossTimeLimit();locked=false;updateAttackButton();$('message').textContent='Новый слизень появился на тропе. В бой!';render()},500);}
  render();
 }
 function applySettings(){
@@ -1508,7 +1555,7 @@ $('cancelReset').addEventListener('click',()=>{$('resetDialog').close();$('setti
 $('confirmReset').addEventListener('click',()=>{
  const dungeonBackup=window.dungeonApi?.snapshot();window.dungeonApi?.reset();
  const nextMax=hp===0?enemyHealth():maxHp;
- resetBackup={expiresAt:Date.now()+60000,progress:{version:8,heavyCost:2,stageSize:1,hpCurve:1,restCost:REST_COST,seriesCost:SERIES_COST_VERSION,playerLevel,playerXp,talentPoints,heroPoints,souls,diamonds,rapidDamageRank,rapidRestRank,rapidSeriesRank,bleedRank,hasteRank,slasherRank,rapidCritRank,pierceRank,multicastRank,powerReadyAt,powerUnlocked,zone,zoneKills,bossDeadline,rapidUnlocked,rapidReadyAt,aimUnlocked,aimRank,aimReadyAt,mana,manaUpdatedAt,hp:hp===0?nextMax:hp,maxHp:nextMax,gold,kills},loot:{items:inventoryItems.map(item=>({...item})),equipped:{...equipped},dungeonEquipped:{...dungeonEquipped},readyAt:chestReadyAt,cards:chestCards,starterWeaponsLeft},shop:{...shopPurchases},hero:window.heroTree?.ranks(),upgrades:window.heroUpgrades?.snapshot(),dungeon:dungeonBackup};window.heroUpgrades?.reset();shopPurchases={};saveShopPurchases();window.heroTree?.setRanks({});
+ resetBackup={expiresAt:Date.now()+60000,progress:{version:8,heavyCost:2,stageSize:1,hpCurve:1,restCost:REST_COST,seriesCost:SERIES_COST_VERSION,playerLevel,playerXp,talentPoints,heroPoints,souls,diamonds,rapidDamageRank,rapidRestRank,rapidSeriesRank,bleedRank,hasteRank,slasherRank,rapidCritRank,pierceRank,multicastRank,powerReadyAt,powerUnlocked,zone,zoneKills,bossDeadline,rapidUnlocked,rapidReadyAt,aimUnlocked,aimRank,aimReadyAt,mana,manaUpdatedAt,hp:hp===0?nextMax:hp,maxHp:nextMax,gold,kills},loot:{items:inventoryItems.map(item=>({...item})),equipped:{...equipped},dungeonEquipped:{...dungeonEquipped},readyAt:chestReadyAt,cards:chestCards,starterWeaponsLeft},shop:{...shopPurchases},hero:window.heroTree?.ranks(),upgrades:window.heroUpgrades?.snapshot(),rebirth:window.rebirthApi?.snapshot(),quests:window.questsApi?.snapshot(),dungeon:dungeonBackup};window.heroUpgrades?.reset();window.rebirthApi?.reset();window.questsApi?.reset();shopPurchases={};saveShopPurchases();window.heroTree?.setRanks({});
  try{localStorage.setItem(UNDO_KEY,JSON.stringify(resetBackup));}catch{}
  inventoryItems.length=0;equipped={};dungeonEquipped={};starterWeaponsLeft=STARTER_WEAPONS;renderEquipment();chestReadyAt=Date.now()+CHEST_INTERVAL;chestCards=0;persistLoot();updateChest();
  clearBattle();powerReadyAt=0;powerUnlocked=false;rapidUnlocked=false;rapidReadyAt=0;mana=maxMana();manaUpdatedAt=Date.now();renderMana();updateRapidUI();zone=1;zoneKills=0;bossDeadline=0;hp=5;maxHp=5;hpExp=0;gold=Big.of(0);souls=0;diamonds=0;kills=0;playerLevel=1;playerXp=0;talentPoints=1;heroPoints=0;bleedRank=0;hasteRank=0;slasherRank=0;rapidCritRank=0;pierceRank=0;multicastRank=0;rapidDamageRank=0;rapidRestRank=0;rapidSeriesRank=0;aimUnlocked=false;aimRank=0;aimReadyAt=0;render();$('message').textContent='Прогресс обнулён. Восстановление доступно в настройках в течение минуты.';
@@ -1519,6 +1566,8 @@ $('undoReset').addEventListener('click',()=>{
  if(resetBackup.shop){shopPurchases=resetBackup.shop;saveShopPurchases();}
  if(resetBackup.hero)window.heroTree?.setRanks(resetBackup.hero);
  if(resetBackup.upgrades)window.heroUpgrades?.restore(resetBackup.upgrades);
+ if(resetBackup.rebirth)window.rebirthApi?.restore(resetBackup.rebirth);
+ if(resetBackup.quests)window.questsApi?.restore(resetBackup.quests);
  if(resetBackup.dungeon)window.dungeonApi?.restore(resetBackup.dungeon);
  if(resetBackup.loot){equipped=resetBackup.loot.equipped||{};dungeonEquipped=resetBackup.loot.dungeonEquipped||{};renderEquipment();inventoryItems.splice(0,inventoryItems.length,...resetBackup.loot.items.filter(item=>itemPool.some(template=>template.slot===item.slot&&template.name===item.name)));chestReadyAt=resetBackup.loot.readyAt;chestCards=resetBackup.loot.cards??0;starterWeaponsLeft=resetBackup.loot.starterWeaponsLeft??0;persistLoot();updateChest();}clearBattle();loadExperience(resetBackup.progress);rapidUnlocked=resetBackup.progress.rapidUnlocked===true;powerUnlocked=resetBackup.progress.powerUnlocked!==false;rapidReadyAt=resetBackup.progress.rapidReadyAt||0;mana=resetBackup.progress.mana??maxMana();manaUpdatedAt=resetBackup.progress.manaUpdatedAt||Date.now();renderMana();updateRapidUI();zone=resetBackup.progress.zone||1;zoneKills=resetBackup.progress.zoneKills||0;bossDeadline=resetBackup.progress.bossDeadline||0;({hp,maxHp,gold,kills}=resetBackup.progress);gold=Big.from(gold);hp=Math.max(1,hp/maxHp*enemyHealth());maxHp=enemyHealth();hpExp=enemyHealthExp();resetBackup=null;try{localStorage.removeItem(UNDO_KEY);}catch{}
  render();updateUndo();$('message').textContent='Прежний прогресс восстановлен.';
@@ -1624,16 +1673,16 @@ function renderDamagePlaque(){
  $('damageValue').textContent=fmt(stats.damage);$('critChanceValue').textContent=fmt(stats.crit*100)+'%';$('critDamageValue').textContent=fmt(stats.multiplier*100)+'%';fitDamagePlaque();
 }
 const rarityFlashColors={Common:'#bfc5c8',Uncommon:'#76d76b',Rare:'#5eaeff',Epic:'#bc79ff',Legendary:'#ff9b3e',Divine:'#ffe375'};
-function flashEquipmentSlot(slot,rarity){
+function flashEquipmentSlot(slot,item){
  if(!settings.animations)return;
  const el=document.querySelector('.equipment-slot[data-slot="'+slot+'"]');if(!el)return;
- el.style.setProperty('--equip-flash-color',rarityFlashColors[rarity]||'#edc77b');
+ el.style.setProperty('--equip-flash-color',itemColor(item));
  el.classList.remove('equip-flash');void el.offsetWidth;el.classList.add('equip-flash');
 }
 document.querySelectorAll('.equipment-slot').forEach(el=>el.addEventListener('animationend',event=>{if(event.animationName==='equip-slot-pulse')el.classList.remove('equip-flash');}));
 function matchingSlots(item){return item.slot==='weapon'?['weapon1','weapon2']:item.slot==='ring'?['ring1','ring2']:[item.slot];}
 let selectedItem=null;
-function equipItem(item,target){if(!matchingSlots(item).includes(target))return;const index=inventoryItems.indexOf(item);if(index<0)return;inventoryItems.splice(index,1);if(isDungeonItem(item)&&!dungeonView()&&$('equipmentDialog').open)equipView='dungeon';/* предмет для подземелий: окно переходит на вкладку «Подземелья» */const set=isDungeonItem(item)?dungeonEquipped:viewSet(target);if(set[target])inventoryItems.push(set[target]);set[target]=item;persistLoot();renderEquipment();flashEquipmentSlot(target,item.rarity);$('itemActionsDialog').close();openInventoryForSlot(inventorySlot);}
+function equipItem(item,target){if(!matchingSlots(item).includes(target))return;const index=inventoryItems.indexOf(item);if(index<0)return;inventoryItems.splice(index,1);if(isDungeonItem(item)&&!dungeonView()&&$('equipmentDialog').open)equipView='dungeon';/* предмет для подземелий: окно переходит на вкладку «Подземелья» */const set=isDungeonItem(item)?dungeonEquipped:viewSet(target);if(set[target])inventoryItems.push(set[target]);set[target]=item;persistLoot();renderEquipment();flashEquipmentSlot(target,item);$('itemActionsDialog').close();openInventoryForSlot(inventorySlot);}
 // Избранные предметы (item.favorite) стоят в начале инвентаря и не продаются; на карточке — сердечко слева вверху (addFavoriteMark).
 // Продажа — за алмазы, цена по редкости. Камни из гнёзд проданного предмета возвращаются в запас.
 const SELL_DIAMONDS={Common:1,Uncommon:3,Rare:5,Epic:10,Legendary:25,Divine:50},SELL_DIAMONDS_PRIMORDIAL=200,SELL_CONFIRM=new Set(['Legendary','Divine']);
@@ -1698,7 +1747,10 @@ const ROLL_RANGE=[.8,1.25];
 // Предметы без levelCurve: 3 сохранены при прежнем росте урона и пересчитываются один раз при загрузке (oldDamageGrowth):
 // без метки — +10% базы за уровень, с меткой 2 — ×1,1 за уровень.
 const STAT_GROWTH={damage:.02,damageBonus:.02,damagePercent:.02,critChance:0,critDamage:.01,attackSpeed:0,maxMana:.001,manaRegen:.0005,goldBonus:.0005};
-function currentItemLevel(){return Math.max(1,Math.ceil((Number(zone)||1)/10));}
+// Уровень выпадающих предметов — по самому дальнему достигнутому этапу (этап / 10 вверх), а не по текущему: перерождение и этапы
+// ниже его не снижают. Максимум хранится в bestItemLevelStored (по нему же растут первозданные); текущий этап только поднимает его.
+// var и строка ключа — потому что функцию могут вызвать раньше, чем выполнится объявление ниже.
+function currentItemLevel(){const now=Math.max(1,Math.ceil((Number(zone)||1)/10));if(!(bestItemLevelStored>=now)){bestItemLevelStored=now;try{localStorage.setItem('forest-frontier-best-item-level-v1',String(now));}catch{}}return bestItemLevelStored;}
 const COMPOUND_STATS=new Set(['damage','damageBonus','damagePercent']),LEVEL_CURVE_VERSION=3;
 const oldDamageGrowth=(level,curve)=>curve===2?10**Math.min(250,(level-1)*Math.log10(1.1)):1+.1*(level-1);
 const linearGrowth=(key,level)=>1+(STAT_GROWTH[key]??.1)*(level-1);
@@ -1714,7 +1766,7 @@ function statBase(item,key){return item.slot==='weapon'?item[key]*rarityStatFact
 // божественной (как прежняя редкость с масштабом 15), всегда максимум характеристик (6) по верху разброса (125%),
 // а уровень не закреплён — он равен уровню предметов лучшего пройденного этапа и растёт вместе с ним.
 const PRIMORDIAL_CHANCE=.05,PRIMORDIAL_POWER=(1+(15-1)/2)/ROLL_SCALE.Divine,PRIMORDIAL_COLOR='#f2f2f2',BEST_ITEM_LEVEL_KEY='forest-frontier-best-item-level-v1';
-let bestItemLevelStored=1;try{bestItemLevelStored=Math.max(1,Math.floor(Number(localStorage.getItem(BEST_ITEM_LEVEL_KEY))||1));}catch{}
+var bestItemLevelStored;try{bestItemLevelStored=Math.max(bestItemLevelStored||1,Math.floor(Number(localStorage.getItem(BEST_ITEM_LEVEL_KEY))||1));}catch{bestItemLevelStored=bestItemLevelStored||1;}
 function bestItemLevel(){return Math.max(bestItemLevelStored,currentItemLevel());}
 function itemColor(item){return item?.primordial?PRIMORDIAL_COLOR:rarityFlashColors[item?.rarity]||'#7fe6c2';}
 function itemRarityLabel(item){return item?.primordial?'Первозданный':rarityLabel(item?.rarity);}
@@ -1999,7 +2051,7 @@ equipmentSlotEls().forEach(el=>{
   if(!accepts())return;event.preventDefault();const {item,from}=draggedItem;endItemDrag();
   if(from==='inventory'){hideItemTooltip(true);equipItem(item,slot);return;}
   const set=viewSet(slot),other=set[slot];set[slot]=item;if(other)set[from]=other;else delete set[from];
-  hideItemTooltip(true);persistLoot();renderEquipment();flashEquipmentSlot(slot,item.rarity);openInventoryForSlot(inventorySlot);
+  hideItemTooltip(true);persistLoot();renderEquipment();flashEquipmentSlot(slot,item);openInventoryForSlot(inventorySlot);
  });
 });
 {
@@ -2016,6 +2068,10 @@ document.body.append(itemTooltip);
 const statSymbols={maxMana:'💧',manaRegen:'💧',damageBonus:'⚔',damagePercent:'⚔',damage:'⚔',goldBonus:'◉',attackSpeed:'➟',critChance:'◎',critDamage:'✹',element:'♨'};
 const elementNames={fire:'Огонь',lightning:'Молния',poison:'Яд',dark:'Тьма',light:'Свет',ice:'Лёд',none:'Без элемента'};
 // Монета-бабочка вместо знака ◉ везде, где показывается золото.
+// Значок алмаза — копия значка с плашки алмазов (градиенты берутся оттуда же).
+function diamondCoin(){const svg=$('diamondWallet').querySelector('svg').cloneNode(true);svg.setAttribute('class','gold-coin diamond-coin');svg.setAttribute('aria-hidden','true');return svg;}
+// Алмазы в шапке магазина: значок вставляется при первом показе (его берём с плашки алмазов).
+function paintShopDiamonds(){const b=$('shopDiamonds');if(!b)return;if(!b.previousElementSibling)b.before(diamondCoin());b.textContent=formatAmount(diamonds);}
 function soulCoin(){const soul=goldCoin();soul.src='assets/soul.svg';soul.classList.add('soul-coin');return soul;}
 function goldCoin(){const coin=document.createElement('img');coin.className='gold-coin';coin.src='assets/coin-gold.svg';coin.alt='';coin.setAttribute('aria-hidden','true');return coin;}
 function tooltipRow(icon,label,value){const row=document.createElement('div');row.className='tooltip-stat';const symbol=document.createElement('span');symbol.className='stat-symbol';if(icon==='◉')symbol.append(goldCoin());else symbol.textContent=icon;const text=document.createElement('span');text.textContent=label;const amount=document.createElement('b');amount.textContent=value;row.append(symbol,text,amount);return row;}
@@ -2098,7 +2154,14 @@ window.addEventListener('resize',hideItemTooltip);document.addEventListener('scr
 
 function characterParameters(){const stats=combatStats(),items=wornItems();return {...stats,goldBonus:bonusSources().reduce((n,i)=>n+(i.goldBonus||0),0),cooldown:2000/(1+stats.speed/100)/1000,critDamage:stats.damage*stats.multiplier,elements:[...new Set(items.filter(i=>i.slot==='weapon').map(i=>elementNames[i.element]||'Без элемента'))],effects:Object.entries(wornSet()).filter(([,i])=>i&&(i.uniqueProperty||i.bonusProperty)).map(([slot,i])=>({slot,name:i.name,text:i.uniqueProperty||i.bonusProperty,item:i}))};}
 // Окно «Характеристики»: шапка с кольцом опыта (имя, враги, опыт до уровня, очки талантов) и карточки разделов.
-function showCharacterStats(){
+// Окно «Характеристики» — две вкладки: «Приключение» (лес) и «Подземелье». Значения считаются так, как в выбранном месте:
+// на время расчёта подменяется dungeonApi.active — через неё все модули узнают, в подземелье ли герой (набор предметов,
+// предметы 1-го уровня, звёзды, отключённые «Путь героя», комплекты и «Прокачка»). Бой это не затрагивает.
+let characterStatsView='main';
+function statsInView(dungeon,fn){const api=window.dungeonApi;if(!api||typeof api.active!=='function')return fn();const real=api.active;api.active=()=>dungeon;try{return fn();}finally{api.active=real;}}
+function showCharacterStats(){characterStatsView=inDungeon()?'dungeon':'main';renderCharacterStats();$('characterStatsDialog').showModal();}
+function renderCharacterStats(){statsInView(characterStatsView==='dungeon',fillCharacterStats);}
+function fillCharacterStats(){
  const stats=characterParameters(),fmt=n=>formatNumber(n,2),need=xpRequired(),share=Math.max(0,Math.min(1,playerXp/need));
  const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
  const withValue=(cls,label,value)=>{const e=el('div',cls,label);e.append(el('b',null,value));return e;};
@@ -2117,12 +2180,17 @@ function showCharacterStats(){
   ['◉','Добыча','#ffd76a',[['Бонус золота за убийство',fmt(stats.goldBonus)+'%']]]
  ];
  const list=$('characterStatsList');list.replaceChildren();
+ const dungeonTab=characterStatsView==='dungeon',tabs=el('div','cs-tabs cs-full');
+ for(const [id,label] of [['main','🌲 Приключение'],['dungeon','🏰 Подземелье']]){
+  const tab=el('button','cs-tab'+(id==='dungeon'?' dg':'')+(characterStatsView===id?' active':''),label);tab.type='button';tab.setAttribute('aria-pressed',String(characterStatsView===id));
+  tab.addEventListener('click',()=>{if(characterStatsView===id)return;characterStatsView=id;renderCharacterStats();});tabs.append(tab);
+ }
+ list.append(tabs,el('p','cs-note cs-full',dungeonTab?'В подземелье характеристики дают только надетые предметы для подземелий — как предметы 1-го уровня, с самоцветами и бонусами звёзд. «Путь героя», собранные комплекты и «Прокачка» там не действуют.':'Обычная игра: надетая экипировка, «Путь героя», собранные комплекты и «Прокачка».'));
  const card=(icon,title,color)=>{const sec=el('section','cs-sec');sec.style.setProperty('--c',color);sec.append(el('h3','cs-title',icon+' '+title));list.append(sec);return sec;};
  for(const [icon,title,color,rows] of sections){const sec=card(icon,title,color);for(const [label,value] of rows){const row=el('div','cs-row');row.append(el('span',null,label),el('b',null,value));sec.append(row);}}
  const effects=card('✦','Уникальные эффекты','#c9a6ff');effects.classList.add('cs-full');
- if(!stats.effects.length)effects.append(el('p','no-effects','У надетой экипировки пока нет уникальных эффектов.'));
+ if(!stats.effects.length)effects.append(el('p','no-effects',dungeonTab?'У экипировки для подземелий пока нет уникальных эффектов.':'У надетой экипировки пока нет уникальных эффектов.'));
  for(const effect of stats.effects){const box=el('div','character-effect');box.append(el('strong',null,effect.name+' · '+(slotNames[effect.slot]||effect.slot)),window.uniqueEffectView?.(effect.item)||el('p',null,effect.text));effects.append(box);}
- $('characterStatsDialog').showModal();
 }
 $('openCharacterStats').addEventListener('click',showCharacterStats);
 $('closeCharacterStats').addEventListener('click',()=>$('characterStatsDialog').close());
@@ -2152,6 +2220,9 @@ const SHOP_ICONS={
  potionMana:'<svg class="shop-potion-icon" viewBox="0 0 48 48"><image href="assets/mana-potion.webp" x="10" y="10" width="28" height="28"/></svg>',
  potionManaLarge:'<svg class="shop-potion-icon" viewBox="0 0 48 48"><image href="assets/mana-potion-large.webp" x="11.5" y="6" width="25" height="42"/></svg>',
  potionManaFull:'<svg class="shop-potion-icon" viewBox="0 0 48 48"><image href="assets/mana-potion-full.webp" x="8" y="0" width="32" height="48"/></svg>',
+ potionRegen1:'<svg class="shop-potion-icon" viewBox="0 0 48 48"><image href="assets/mana-regen-potion-1.webp" x="9" y="2" width="30" height="46"/></svg>',
+ potionRegen2:'<svg class="shop-potion-icon" viewBox="0 0 48 48"><image href="assets/mana-regen-potion-2.webp" x="8" y="2" width="32" height="46"/></svg>',
+ potionRegen3:'<svg class="shop-potion-icon" viewBox="0 0 48 48"><image href="assets/mana-regen-potion-3.webp" x="6" y="2" width="36" height="46"/></svg>',
  potionHealth:'<svg viewBox="0 0 48 60"><path d="M17 6h14v16c0 3 12 10 12 21 0 19-38 19-38 0 0-11 12-18 12-21Z" fill="#4c1820" stroke="#e28090" stroke-width="2"/><path d="M10 37q14-5 28 0c12 24-40 24-28 0Z" fill="#d83a4a"/><path d="M18 7h12v8H18Z" fill="#927249" stroke="#d2b17c" stroke-width="2"/></svg>',
  potionGreen:'<svg viewBox="0 0 48 60"><path d="M17 6h14v16c0 3 12 10 12 21 0 19-38 19-38 0 0-11 12-18 12-21Z" fill="#1c4c28" stroke="#9ae28a" stroke-width="2"/><path d="M10 37q14-5 28 0c12 24-40 24-28 0Z" fill="#6fd83a"/><path d="M18 7h12v8H18Z" fill="#927249" stroke="#d2b17c" stroke-width="2"/></svg>',
  star:'<svg viewBox="0 0 24 24" fill="none" stroke="#c8a6ff" stroke-width="1.6" stroke-linejoin="round"><path d="m12 2 2.6 6.4L21 9l-5 4.4L17.5 20 12 16.6 6.5 20 8 13.4 3 9l6.4-.6Z" fill="#c8a6ff33"/></svg>',
@@ -2172,6 +2243,10 @@ const SHOP_EFFECTS={
  manaPotion:{label:'Зелья маны в запас',amount:true,owned:()=>MANA_POTIONS.small.count,hint:a=>'+'+Math.max(1,a)+' в запас · восстанавливает '+MANA_POTIONS.small.percent+'% маны',apply:a=>{addManaPotions('small',Math.max(1,a));return true;}},
  manaPotionLarge:{label:'Большие зелья маны в запас',amount:true,owned:()=>MANA_POTIONS.large.count,hint:a=>'+'+Math.max(1,a)+' в запас · восстанавливает '+MANA_POTIONS.large.percent+'% маны',apply:a=>{addManaPotions('large',Math.max(1,a));return true;}},
  manaPotionFull:{label:'Огромные зелья маны в запас',amount:true,owned:()=>MANA_POTIONS.full.count,hint:a=>'+'+Math.max(1,a)+' в запас · восстанавливает '+MANA_POTIONS.full.percent+'% маны',apply:a=>{addManaPotions('full',Math.max(1,a));return true;}},
+ // Зелья регенерации маны: +regen% к восстановлению маны на 1 час (пьются из круга зелий).
+ regenPotion50:{label:'Малые зелья регенерации маны в запас',amount:true,owned:()=>MANA_POTIONS.regen50.count,hint:a=>'+'+Math.max(1,a)+' в запас · регенерация маны +'+MANA_POTIONS.regen50.regen+'% на 1 ч',apply:a=>{addManaPotions('regen50',Math.max(1,a));return true;}},
+ regenPotion100:{label:'Зелья регенерации маны в запас',amount:true,owned:()=>MANA_POTIONS.regen100.count,hint:a=>'+'+Math.max(1,a)+' в запас · регенерация маны +'+MANA_POTIONS.regen100.regen+'% на 1 ч',apply:a=>{addManaPotions('regen100',Math.max(1,a));return true;}},
+ regenPotion200:{label:'Большие зелья регенерации маны в запас',amount:true,owned:()=>MANA_POTIONS.regen200.count,hint:a=>'+'+Math.max(1,a)+' в запас · регенерация маны +'+MANA_POTIONS.regen200.regen+'% на 1 ч',apply:a=>{addManaPotions('regen200',Math.max(1,a));return true;}},
  xp:{label:'Опыт',amount:true,hint:a=>'+'+a+' опыта',apply:a=>{gainExperience(a*5);return true;}},
  talent:{label:'Очки талантов',amount:true,hint:a=>'+'+a+' очк. талантов',apply:a=>{talentPoints+=a;return true;}},
  chest:{label:'Сундук готов сразу',amount:false,hint:()=>'Сразу +1 карточка в сундуке на арене',apply:()=>{if(chestCards>=CHEST_MAX_CARDS)return 'Сундук уже полон';chestReadyAt=Date.now();updateChest();persistLoot();return true;}},
@@ -2186,7 +2261,9 @@ function shopItemName(item){return item.name||shopGameItem(item)?.name||'Без 
 let shopPurchases={},shopActiveTab=null,shopQty={};
 try{shopPurchases=JSON.parse(localStorage.getItem(SHOP_PURCHASES_KEY))||{};}catch{}
 function saveShopPurchases(){try{localStorage.setItem(SHOP_PURCHASES_KEY,JSON.stringify(shopPurchases));}catch{}}
-function shopCatalog(){try{const draft=localStorage.getItem(SHOP_DRAFT_KEY);if(draft)return JSON.parse(draft);}catch{}return window.SHOP_CATALOG||{version:1,tabs:[]};}
+// Черновик для более старой версии каталога не перекрывает новый: он откладывается в SHOP_DRAFT_KEY+'-old'.
+const shopVersion=data=>Math.max(1,Math.round(Number(data?.version))||1);
+function shopCatalog(){try{const draft=localStorage.getItem(SHOP_DRAFT_KEY);if(draft){const parsed=JSON.parse(draft);if(shopVersion(parsed)>=shopVersion(window.SHOP_CATALOG))return parsed;localStorage.setItem(SHOP_DRAFT_KEY+'-old',draft);localStorage.removeItem(SHOP_DRAFT_KEY);}}catch{}return window.SHOP_CATALOG||{version:1,tabs:[]};}
 function shopIcon(icon,className){
  const span=document.createElement('span');span.className=className;
  if(SHOP_ICONS[icon])span.innerHTML=SHOP_ICONS[icon];
@@ -2198,9 +2275,12 @@ function shopIcon(icon,className){
 // Зелья маны дорожают с этапом: базовая цена × (этап / 1000), но не дешевле базовой.
 const POTION_SHOP_EFFECTS=new Set(['manaPotion','manaPotionLarge','manaPotionFull']);
 function shopBasePrice(item,ahead=0){if(item.price==null||item.price==='')return null;const step=Number(SHOP_EFFECTS[item.effect?.type]?.priceStep??item.priceStep)||0;const base=Number(item.price)+step*((shopPurchases[item.id]||0)+ahead);return POTION_SHOP_EFFECTS.has(item.effect?.type)?Number((base*Math.max(1,zone/1000)).toFixed(2)):base;}
-function shopPrice(item,ahead=0){const base=shopBasePrice(item,ahead);if(base==null)return null;const price=Number((base*(1-(Number(item.discount)||0)/100)).toFixed(2));return shopCurrency(item)==='souls'?Math.ceil(price):price;}// души — только целые
+function shopPrice(item,ahead=0){const base=shopBasePrice(item,ahead);if(base==null)return null;const price=Number((base*(1-(Number(item.discount)||0)/100)).toFixed(2));return shopCurrency(item)==='gold'?price:Math.ceil(price);}// души и алмазы — только целые
 function shopTotal(item,count,base=false){let sum=0;for(let k=0;k<count;k++)sum+=base?shopBasePrice(item,k):shopPrice(item,k);return Number(sum.toFixed(2));}
 function shopCurrency(item){return item.currency||SHOP_EFFECTS[item.effect?.type]?.currency||'gold';}
+// Валюта товара: золото, души (souls) или алмазы (diamonds) — сколько есть, значок и название в подсказке «Не хватает …».
+const SHOP_WALLETS={gold:{have:()=>gold,coin:()=>goldCoin(),lack:' золота',pay:n=>addGold(-n)},souls:{have:()=>souls,coin:()=>soulCoin(),lack:' душ',pay:n=>{souls-=n;}},diamonds:{have:()=>diamonds,coin:()=>diamondCoin(),lack:' алмазов',pay:n=>addDiamonds(-n)}};
+const shopWallet=item=>SHOP_WALLETS[shopCurrency(item)]||SHOP_WALLETS.gold;
 function shopStockLeft(item){return item.stock==null||item.stock===''?Infinity:Math.max(0,item.stock-(shopPurchases[item.id]||0));}
 // Души вылетают из побеждённого монстра и по одной долетают до счётчика под золотом; счётчик растёт с каждой долетевшей.
 // Если за один момент убито несколько монстров (например, «Удар насквозь»), души собираются в одну, которая несёт их все.
@@ -2224,13 +2304,12 @@ function flySouls(count,merged){
    {duration:1100,delay:i*90,easing:'cubic-bezier(.5,0,.3,1)',fill:'both'}).finished.then(()=>land(soul,carry),()=>land(soul,carry));
  }
 }
-// Счётчик душ всегда стоит сразу под кошельком с золотом, на любом размере экрана.
-function placeSoulWallet(){const goldWallet=$('arena').querySelector('.gold-wallet'),wallet=$('soulWallet');wallet.style.top=goldWallet.offsetTop+goldWallet.offsetHeight+10+'px';wallet.style.right=getComputedStyle(goldWallet).right;}
-addEventListener('resize',placeSoulWallet);new ResizeObserver(placeSoulWallet).observe(document.querySelector('#arena .gold-wallet'));
+// Место плашек алмазов и душ зависит от размера плашки золота.
+new ResizeObserver(placeWallets).observe(document.querySelector('#arena .gold-wallet'));
 function renderShop(animate=true){
  const tabs=[...(shopCatalog().tabs||[]),...(window.dungeonApi?.shopTabs()||[])];
  if(!tabs.some(tab=>tab.id===shopActiveTab))shopActiveTab=tabs[0]?.id??null;
- $('shopGold').textContent=formatAmount(gold);$('shopSouls').textContent=formatAmount(souls);
+ $('shopGold').textContent=formatAmount(gold);$('shopSouls').textContent=formatAmount(souls);paintShopDiamonds();
  $('shopTabs').hidden=tabs.length<2;
  $('shopTabs').replaceChildren(...tabs.map(tab=>{
   const button=document.createElement('button');button.type='button';button.setAttribute('role','tab');button.className='shop-tab'+(tab.id===shopActiveTab?' active':'');button.setAttribute('aria-selected',tab.id===shopActiveTab);
@@ -2261,14 +2340,14 @@ function renderShop(animate=true){
   // maxed — у игрока уже максимум этого товара в запасе (например, ключ в неизведанное).
   else if(item.maxed){buy.disabled=true;buy.textContent='Максимум в запасе';}
   else{
-   if(Number(item.discount)>0){const old=document.createElement('s');old.append(goldCoin(),formatAmount(shopBasePrice(item)));buy.append(old,' ');}
-   const bySouls=shopCurrency(item)==='souls',wallet=bySouls?souls:gold;
+   if(Number(item.discount)>0){const old=document.createElement('s');old.append(shopWallet(item).coin(),formatAmount(shopBasePrice(item)));buy.append(old,' ');}
+   const purse=shopWallet(item),wallet=purse.have();
    // Сколько штук можно купить сразу: хватает денег (с учётом роста цены) и есть на складе.
    let most=1,spent=price;while(most<Math.min(left,999)){const next=shopPrice(item,most);if(spent+next>wallet+1e-9)break;spent+=next;most++;}
    const qty=()=>Math.max(1,Math.min(most,shopQty[item.id]||1));
-   const old=buy.querySelector('s'),total=document.createElement('span');buy.append(bySouls?soulCoin():goldCoin(),total);
+   const old=buy.querySelector('s'),total=document.createElement('span');buy.append(purse.coin(),total);
    const paint=()=>{const n=qty(),sum=shopTotal(item,n);total.textContent=(n>1?formatAmount(sum)+' · ×'+n:formatAmount(sum));if(old)old.lastChild.textContent=formatAmount(shopTotal(item,n,true));
-    buy.disabled=wallet<price;buy.title=buy.disabled?'Не хватает '+formatAmount(Number((price-wallet).toFixed(2)))+(bySouls?' душ':' золота'):'';};
+    buy.disabled=wallet<price;buy.title=buy.disabled?'Не хватает '+formatAmount(Number((price-wallet).toFixed(2)))+purse.lack:'';};
    buy.addEventListener('click',()=>buyShopItem(item,qty()));
    if(!(wallet<price)){
     const row=document.createElement('div');row.className='shop-qty';
@@ -2289,14 +2368,14 @@ function renderShop(animate=true){
 }
 // Покупает count штук по одной: останавливается, если кончились деньги, склад или товар отказал (например, нет места в инвентаре).
 function buyShopItem(item,count=1){
- const bySouls=shopCurrency(item)==='souls';
+ const purse=shopWallet(item);
  let bought=0,result=true;
  while(bought<count){
   const price=shopPrice(item);
-  if(price==null||item.maxed||(bySouls?souls:gold)<price||shopStockLeft(item)<=0)break;
+  if(price==null||item.maxed||purse.have()<price||shopStockLeft(item)<=0)break;
   result=(SHOP_EFFECTS[item.effect?.type]||SHOP_EFFECTS.none).apply(Number(item.effect?.amount)||0,item);
   if(result!==true)break;
-  if(bySouls)souls-=price;else addGold(-price);shopPurchases[item.id]=(shopPurchases[item.id]||0)+1;bought++;
+  purse.pay(price);shopPurchases[item.id]=(shopPurchases[item.id]||0)+1;bought++;
  }
  $('shopStatus').classList.toggle('shop-status-error',result!==true);
  if(!bought){if(result!==true)$('shopStatus').textContent=result;return;}
@@ -2550,6 +2629,9 @@ $('powerSkill').addEventListener('click',usePower);setInterval(updatePowerUI,100
 // Вокруг монстра по очереди появляются мишени. Каждое попадание бьёт уроном персонажа × множитель:
 // множитель растёт ×1, ×2, ×3… за серию попаданий подряд и сбрасывается при промахе.
 const AIM_COLORS=['#cfd8d3','#76d76b','#5eaeff','#bc79ff','#ff9b3e','#ffe375'],AIM_ARROW_GAP=300,AIM_ARROW_FLIGHT=190;
+// Таланты «Меткого выстрела» — skill-talents.js; aimCount — мишеней в серии (для «Идеальной серии»).
+const aimT=key=>window.skillTalents?.rank(key)||0,aimManaCost=()=>AIM_MANA_COST-aimT('aim_mana')*1.5,aimCooldown=()=>AIM_COOLDOWN-aimT('aim_cool')*500,aimGlow=()=>AIM_GLOW+aimT('aim_glow')*100,aimNum=x=>String(x).replace('.',',');
+let aimCount=0;
 const AIM_TARGET_SVG='<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#f4f0e2" stroke="#3a2a1a" stroke-width="2"/><circle cx="32" cy="32" r="25" fill="#22262a"/><circle cx="32" cy="32" r="19" fill="#2f7fe0"/><circle cx="32" cy="32" r="13" fill="#e0403a"/><circle cx="32" cy="32" r="7" fill="#ffd84a"/><circle cx="32" cy="32" r="1.8" fill="#3a2a1a"/><path d="M32 1v8M32 55v8M1 32h8M55 32h8" stroke="#3a2a1a" stroke-width="1.5" opacity=".55"/></svg>';
 const AIM_ARROW_SVG='<svg viewBox="0 0 90 16" aria-hidden="true"><path d="M10 8H80" stroke="#e8d3a2" stroke-width="3"/><path d="M0 8l14-7v14Z" fill="#f4ffc4"/><path d="M72 8l10-7M72 8l10 7M78 8l10-7M78 8l10 7" stroke="var(--aim-color)" stroke-width="2.5"/></svg>';
 let aimPrevTarget=null;
@@ -2574,11 +2656,11 @@ function showAimMultiplier(multiplier,kind){
 function useAim(){
  renderMana();checkBossTimer();
  if(!aimUnlocked||aimActive||locked||document.querySelector('dialog[open]'))return;
- if(mana<AIM_MANA_COST){showManaWarning($('aimSkill'));return;}
+ if(mana<aimManaCost()){showManaWarning($('aimSkill'));return;}
  if(Date.now()<aimReadyAt)return;
- const count=aimTargetCount(),duration=(count-1)*AIM_SPAWN_GAP+AIM_SHRINK+AIM_GLOW;
- spendSkillMana(AIM_MANA_COST);renderMana();
- clearAimPaths();aimActive=true;aimCombo=0;aimHits=[];aimRemaining=count;aimVolley=false;aimReadyAt=Date.now()+duration+AIM_COOLDOWN;const token=++aimToken;saveProgress();updateAimUI();
+ const count=aimTargetCount(),duration=(count-1)*AIM_SPAWN_GAP+AIM_SHRINK+aimGlow();
+ spendSkillMana(aimManaCost());renderMana();
+ clearAimPaths();aimActive=true;aimCombo=0;aimHits=[];aimRemaining=aimCount=count;aimVolley=false;aimReadyAt=Date.now()+duration+aimCooldown();const token=++aimToken;saveProgress();updateAimUI();
  const geometry=aimGeometry(),label=$('aimMultiplier');label.style.left=geometry.cx+'px';label.style.top=geometry.bottom+4+'px';
  showAimMultiplier(1,'start');
  const startAngle=Math.random()*360;
@@ -2597,7 +2679,7 @@ function spawnAimTarget(index,angle,token){
  let state='shrink';
  const resolve=hit=>{if(state==='done')return;state='done';clearTimeout(glowTimer);clearTimeout(endTimer);resolveAimTarget(target,hit,token);};
  const glowTimer=setTimeout(()=>{if(state!=='shrink')return;state='glow';target.classList.add('aim-glow');},AIM_SHRINK);
- const endTimer=setTimeout(()=>resolve(false),AIM_SHRINK+AIM_GLOW);
+ const endTimer=setTimeout(()=>resolve(false),AIM_SHRINK+aimGlow());
  aimTimers.push(glowTimer,endTimer);
  // Нажатие до свечения — промах; во время свечения — попадание.
  target.addEventListener('pointerdown',event=>{event.preventDefault();event.stopPropagation();resolve(state==='glow');});
@@ -2624,7 +2706,7 @@ function resolveAimTarget(target,hit,token){
  if(token!==aimToken){target.remove();return;}
  if(hit){
   aimCombo++;aimHits.push(aimCombo);target.style.setProperty('--aim-color',aimColor(aimCombo));target.classList.add('aim-hit');showAimMultiplier(aimCombo,'hit');
- }else{aimCombo=0;target.classList.add('aim-miss');showAimMultiplier(1,'miss');}
+ }else{if(!window.skillTalents?.roll('aim_steady',.05))aimCombo=0;target.classList.add('aim-miss');showAimMultiplier(aimCombo||1,'miss');}
  setTimeout(()=>target.remove(),360);
  if(--aimRemaining<=0)fireAimArrows(token);
 }
@@ -2646,11 +2728,11 @@ function aimHitPoint(){
 function fireAimArrows(token){
  if(aimVolley||token!==aimToken)return;aimVolley=true;
  document.querySelectorAll('.aim-target:not(.aim-hit):not(.aim-miss)').forEach(el=>el.remove());clearAimPaths();
- const hits=[...aimHits];
+ const hits=[...aimHits],perfect=hits.length===aimCount&&aimT('aim_perfect')>0;
  if(!hits.length){aimTimers.push(setTimeout(()=>{if(token===aimToken)finishAim();},300));return;}
- hits.forEach((multiplier,index)=>aimTimers.push(setTimeout(()=>{if(token===aimToken)shootAimArrow(multiplier,index===hits.length-1,token);},index*AIM_ARROW_GAP)));
+ hits.forEach((multiplier,index)=>aimTimers.push(setTimeout(()=>{if(token===aimToken)shootAimArrow(multiplier,index===hits.length-1,token,perfect&&index===hits.length-1?5:1);},index*AIM_ARROW_GAP)));
 }
-function shootAimArrow(multiplier,last,token){
+function shootAimArrow(multiplier,last,token,scale=1){
  window.skillSfx?.play('bow');
  const geometry=aimGeometry(),color=aimColor(multiplier),hit=aimHitPoint(),endX=hit.x,endY=hit.y;
  // Стрела стартует за левым, правым или верхним краем арены и летит в монстра.
@@ -2662,18 +2744,18 @@ function shootAimArrow(multiplier,last,token){
   arrow.classList.add('aim-arrow-stuck');setTimeout(()=>arrow.remove(),1100);
   const impact=document.createElement('span');impact.className='aim-impact';impact.style.setProperty('--aim-color',color);impact.style.left=endX+'px';impact.style.top=endY+'px';$('arena').append(impact);setTimeout(()=>impact.remove(),400);
   showAimMultiplier(multiplier,'hit');window.skillSfx?.play('arrowHit');
-  if(!locked&&hp>0)rangedStrike(()=>attack(true,multiplier*(window.skillPower?.(2)??1),true));
+  if(!locked&&hp>0)rangedStrike(()=>attack(true,multiplier*scale*(1+aimT('aim_power')*.1)*(window.skillPower?.(2)??1)*(window.skillTalents?.hit('aim_crit','aim_boss')??1),true));
   if(last&&token===aimToken)aimTimers.push(setTimeout(()=>{if(token===aimToken)finishAim();},350));
  }).catch(()=>arrow.remove());
 }
 function finishAim(){
- aimActive=false;aimTimers=[];aimHits=[];aimVolley=false;aimReadyAt=Date.now()+AIM_COOLDOWN;saveProgress();updateAimUI();
+ aimActive=false;aimTimers=[];aimHits=[];aimVolley=false;aimReadyAt=Date.now()+aimCooldown();saveProgress();updateAimUI();
  const token=aimToken;setTimeout(()=>{if(!aimActive&&token===aimToken)$('aimMultiplier').hidden=true;},1400);
 }
 function stopAimShot(){
  aimToken++;aimTimers.forEach(clearTimeout);aimTimers=[];
  document.querySelectorAll('.aim-target,.aim-arrow,.aim-impact').forEach(el=>el.remove());clearAimPaths();aimHits=[];
- if(aimActive){aimActive=false;aimReadyAt=Date.now()+AIM_COOLDOWN;}
+ if(aimActive){aimActive=false;aimReadyAt=Date.now()+aimCooldown();}
  const label=document.getElementById('aimMultiplier');if(label)label.hidden=true;
 }
 function unlockAim(){
@@ -2684,10 +2766,11 @@ function unlockAim(){
 function updateAimUI(){
  const button=$('aimSkill'),remaining=aimActive?0:Math.max(0,aimReadyAt-Date.now());
  button.querySelector('.aim-cooldown-text').textContent=remaining?Math.ceil(remaining/1000)+'с':'';
- button.style.setProperty('--cooldown-angle',Math.min(1,remaining/AIM_COOLDOWN)*360+'deg');
- button.classList.toggle('skill-unlocked',aimUnlocked);button.classList.toggle('skill-cooling',remaining>0);button.classList.toggle('skill-running',aimActive);button.classList.toggle('mana-insufficient',aimUnlocked&&mana<AIM_MANA_COST);
- button.disabled=!aimUnlocked||aimActive||locked||(remaining>0&&mana>=AIM_MANA_COST);
- button.title=aimUnlocked?'Меткий выстрел · Мишеней: '+aimTargetCount()+' · '+AIM_MANA_COST+' маны · Перезарядка '+AIM_COOLDOWN/1000+' с':'Меткий выстрел · Открывается в древе талантов бесплатно с '+skillUnlockLevel(2)+' уровня';
+ button.style.setProperty('--cooldown-angle',Math.min(1,remaining/aimCooldown())*360+'deg');
+ button.classList.toggle('skill-unlocked',aimUnlocked);button.classList.toggle('skill-cooling',remaining>0);button.classList.toggle('skill-running',aimActive);button.classList.toggle('mana-insufficient',aimUnlocked&&mana<aimManaCost());
+ {const l=button.querySelector('.skill-mana-cost'),v=aimNum(aimManaCost());if(l&&l.textContent!==v){l.textContent=v;l.setAttribute('aria-label','Стоимость: '+v+' маны');}}
+ button.disabled=!aimUnlocked||aimActive||locked||(remaining>0&&mana>=aimManaCost());
+ button.title=aimUnlocked?'Меткий выстрел · Мишеней: '+aimTargetCount()+' · '+aimNum(aimManaCost())+' маны · Перезарядка '+aimNum(aimCooldown()/1000)+' с':'Меткий выстрел · Открывается в древе талантов бесплатно с '+skillUnlockLevel(2)+' уровня';
  button.setAttribute('aria-label','Меткий выстрел'+(aimUnlocked?'':' — не открыт'));setSkillHidden(button,!aimUnlocked,3);
  const section=$('aimTreeIcon').closest('.talent-section');section.classList.toggle('skill-open',aimUnlocked);
  updateTreePoints();
@@ -2697,8 +2780,8 @@ function showAimInfo(anchor,kind){
  const title=document.createElement('h3'),description=document.createElement('p'),state=document.createElement('p');state.className='skill-info-state';
  if(kind==='root'){
   title.textContent='◎ Меткий выстрел';
-  itemTooltip.append(title,tooltipRow('◎','Мишеней',String(aimTargetCount())),tooltipRow('✦','Окно попадания','0,5 с'),tooltipRow('💧','Мана',String(AIM_MANA_COST)),tooltipRow('◷','Перезарядка',AIM_COOLDOWN/1000+' с'));
-  description.textContent='Вокруг врага по очереди появляются мишени. Когда мишень засветится, у тебя 0,5 секунды, чтобы нажать на неё. Каждое попадание бьёт уроном персонажа, а множитель растёт: ×1, ×2, ×3… Промах сбрасывает множитель.';
+  itemTooltip.append(title,tooltipRow('◎','Мишеней',String(aimTargetCount())),tooltipRow('✦','Окно попадания',aimNum(aimGlow()/1000)+' с'),tooltipRow('💧','Мана',aimNum(aimManaCost())),tooltipRow('◷','Перезарядка',aimNum(aimCooldown()/1000)+' с'));
+  description.textContent='Вокруг врага по очереди появляются мишени. Когда мишень засветится, у тебя '+aimNum(aimGlow()/1000)+' с, чтобы нажать на неё. Каждое попадание бьёт уроном персонажа, а множитель растёт: ×1, ×2, ×3… Промах сбрасывает множитель.';
   state.textContent=aimUnlocked?'Навык открыт · '+skillDockHint('aim'):skillUnlockHint(2);
  }else{
   title.textContent='Новая мишень';
@@ -2733,7 +2816,7 @@ let activeTalentTree=0;
 // Кольцо вокруг иконки — доля очков этого древа от всех очков героя (вложенных и свободных).
 function updateTreePoints(){
  const total=spentTalentPoints()+Math.max(0,talentPoints);
- ['rapidTreePoints','powerTreePoints','aimTreePoints','cutTreePoints','spinTreePoints','phantomTreePoints','powerShotTreePoints','rageTreePoints','sniperTreePoints','arrowRainTreePoints','hunterMarkTreePoints','thiefTreePoints'].forEach((id,index)=>{const el=$(id);if(!el)return;const spent=spentTalentPoints(index),html=spent>0?'<b>'+spent+'</b>'+TALENT_POINT_ICON:'';
+ ['rapidTreePoints','powerTreePoints','aimTreePoints','cutTreePoints','spinTreePoints','phantomTreePoints','powerShotTreePoints','rageTreePoints','sniperTreePoints','arrowRainTreePoints','hunterMarkTreePoints','thiefTreePoints','fireballTreePoints','thornspikeTreePoints','stormTreePoints','arcaneTreePoints','iceBlockTreePoints','magicBoostTreePoints'].forEach((id,index)=>{const el=$(id);if(!el)return;const spent=spentTalentPoints(index),html=spent>0?'<b>'+spent+'</b>'+TALENT_POINT_ICON:'';
   el.classList.add('tree-points');if(el.innerHTML!==html)el.innerHTML=html;el.title=spent>0?'Вложено очков талантов: '+spent:'';
   el.closest('.talent-section')?.style.setProperty('--talent-progress',(total>0?Math.min(100,spent/total*100):0)+'%');});
  updateTreeSkillBonus();
@@ -2748,7 +2831,7 @@ function updateTreeSkillBonus(){
  const container=$('talentTreeContent'),root=container?.querySelector('.detail-root');if(!root)return;
  let el=container.querySelector(':scope > .tree-skill-bonus');if(!el){el=document.createElement('div');el.className='tree-skill-bonus';el.setAttribute('aria-live','polite');container.append(el);}
  const pts=spentTalentPoints(activeTalentTree),pct=formatNumber(Math.round((talentSkillPower(activeTalentTree)-1)*100)),word=pts%10===1&&pts%100!==11?'очко':pts%10>=2&&pts%10<=4&&(pts%100<12||pts%100>14)?'очка':'очков';
- const target={7:'к силе ярости',5:'к доле копии',10:'к силе метки',11:'к бонусу золота'}[activeTalentTree]||'к урону навыка';
+ const target={7:'к силе ярости',5:'к доле копии',10:'к силе метки',11:'к бонусу золота',13:'к урону шипов',16:'к множителю взрыва',17:'к усилению урона'}[activeTalentTree]||'к урону навыка';
  const html=`<b>+${pct}%</b><span>${target}</span><small>${pts} ${word} талантов, каждое ×1,1</small>`;if(el.innerHTML!==html)el.innerHTML=html;
  const top=root.offsetTop+root.offsetHeight/2+'px',left=root.offsetLeft+root.offsetWidth+24+'px';if(el.style.top!==top)el.style.top=top;if(el.style.left!==left)el.style.left=left;
 }
@@ -3146,21 +3229,63 @@ function restoreMana(amount){
 const MANA_POTIONS={
  small:{name:'Зелье маны',percent:20,key:'forest-frontier-potions-v1',image:'assets/mana-potion.webp',size:.58,count:0},
  large:{name:'Большое зелье маны',percent:50,key:'forest-frontier-potions-large-v1',image:'assets/mana-potion-large.webp',size:.84,count:0},
- full:{name:'Огромное зелье маны',percent:100,key:'forest-frontier-potions-full-v1',image:'assets/mana-potion-full.webp',size:.96,count:0}
+ full:{name:'Огромное зелье маны',percent:100,key:'forest-frontier-potions-full-v1',image:'assets/mana-potion-full.webp',size:.96,count:0},
+ // Зелья регенерации маны: вместо мана — +regen% к восстановлению маны на REGEN_POTION_MS. В круге — не больше одного такого.
+ regen50:{name:'Малое зелье регенерации маны',regen:50,key:'forest-frontier-potions-regen50-v1',image:'assets/mana-regen-potion-1.webp',size:.86,count:0},
+ regen100:{name:'Зелье регенерации маны',regen:100,key:'forest-frontier-potions-regen100-v1',image:'assets/mana-regen-potion-2.webp',size:.9,count:0},
+ regen200:{name:'Большое зелье регенерации маны',regen:200,key:'forest-frontier-potions-regen200-v1',image:'assets/mana-regen-potion-3.webp',size:.94,count:0}
 };
+// Действующее зелье регенерации: {type, endsAt}. Время идёт по часам — и когда игра закрыта. Одновременно действует одно.
+// var и объявления функций — потому что manaRegen() вызывается и раньше этого места в коде.
+var regenPotion=null;
+const REGEN_POTION_KEY='forest-frontier-regen-potion-v1',REGEN_POTION_MS=60*60*1000;
+try{const saved=JSON.parse(localStorage.getItem(REGEN_POTION_KEY));if(saved&&MANA_POTIONS[saved.type]?.regen&&Number(saved.endsAt)>Date.now())regenPotion={type:saved.type,endsAt:Number(saved.endsAt)};}catch{}
+function saveRegenPotion(){try{if(regenPotion)localStorage.setItem(REGEN_POTION_KEY,JSON.stringify(regenPotion));else localStorage.removeItem(REGEN_POTION_KEY);}catch{}}
+// ignoreEnd — множитель зелья, даже если его время уже вышло (нужно regenerateMana, чтобы досчитать усиленный отрезок).
+function regenPotionFactor(ignoreEnd=false){const r=regenPotion;if(!r||(!ignoreEnd&&r.endsAt<=Date.now()))return 1;return 1+(MANA_POTIONS[r.type]?.regen||0)/100;}
+function activeRegenPotion(){return regenPotion&&regenPotion.endsAt>Date.now()?regenPotion:null;}
+const regenLeftText=()=>{const left=Math.max(0,Math.ceil(((regenPotion?.endsAt||0)-Date.now())/1000)),m=Math.floor(left/60),sec=left%60;return m+':'+String(sec).padStart(2,'0');};
+function endRegenPotion(text){regenerateMana();regenPotion=null;saveRegenPotion();renderManaPotions();renderMana();if(text)$('message').textContent=text;}
+// Нажатие на зелье регенерации: выпить (эффект на час) или, если оно уже действует, после вопроса отменить эффект.
+async function useRegenPotion(type,slotIndex){
+ const potion=MANA_POTIONS[type],active=activeRegenPotion();
+ if(active){
+  if(active.type!==type){$('message').textContent='Уже действует '+MANA_POTIONS[active.type].name.toLowerCase()+'.';return;}
+  const ok=await gameConfirm({title:'Отменить эффект зелья?',text:`«${potion.name}» (+${potion.regen}% к регенерации маны) действует ещё <b>${regenLeftText()}</b>.<br>Если отменить, эффект пропадёт, а зелье не вернётся.`,ok:'Отменить эффект'});
+  if(ok&&regenPotion?.type===type)endRegenPotion(potion.name+': эффект отменён.');
+  return;
+ }
+ if(potion.count<=0){$('message').textContent=potion.name+': закончилось — купи в магазине.';return;}
+ regenerateMana();regenPotion={type,endsAt:Date.now()+REGEN_POTION_MS};saveRegenPotion();
+ if(!window.potionSaved?.(type))addManaPotions(type,-1);else renderManaPotions();
+ renderMana();$('message').textContent=potion.name+': регенерация маны +'+potion.regen+'% на 1 час.';
+ potionEffect(slotIndex,potion.regen,Math.max(.1,mana/maxMana()),()=>{});
+}
+// Раз в секунду: таймер на слоте и конец действия.
+setInterval(()=>{
+ if(!regenPotion)return;
+ if(regenPotion.endsAt<=Date.now()){endRegenPotion(MANA_POTIONS[regenPotion.type].name+': действие закончилось.');return;}
+ const fraction=(regenPotion.endsAt-Date.now())/REGEN_POTION_MS;
+ $('potionWheel').querySelectorAll('.potion-slot-active').forEach(slot=>{slot.style.setProperty('--regen-left',(fraction*360).toFixed(1)+'deg');const label=slot.querySelector('small');if(label)label.textContent=regenLeftText();});
+},1000);
 for(const potion of Object.values(MANA_POTIONS))try{const saved=Number(localStorage.getItem(potion.key));if(Number.isInteger(saved)&&saved>0)potion.count=saved;}catch{}
 function addManaPotions(type,delta){
  const potion=MANA_POTIONS[type];potion.count=Math.max(0,potion.count+delta);try{localStorage.setItem(potion.key,String(potion.count));}catch{}
  // Купленное зелье, которого ещё нет в круге, само занимает свободный слот.
- if(delta>0&&!potionSlots.includes(type)){const free=potionSlots.indexOf(null);if(free>=0){potionSlots[free]=type;savePotionSlots();}}
+ if(delta>0&&!potionSlots.includes(type)&&!(potion.regen&&potionSlots.some(t=>MANA_POTIONS[t]?.regen))){const free=potionSlots.indexOf(null);if(free>=0){potionSlots[free]=type;savePotionSlots();}}
  renderManaPotions();
 }
+// Общая перезарядка зелий: после любого зелья все слоты недоступны POTION_COOLDOWN мс (не сохраняется).
+var POTION_COOLDOWN=3000,potionReadyAt=0;
 function drinkManaPotion(type,slotIndex=null){
  const potion=MANA_POTIONS[type];
+ if(potion.regen){useRegenPotion(type,slotIndex);return;}
  if(potion.count<=0){$('message').textContent=potion.name+': закончилось — купи в магазине.';return;}
  regenerateMana();if(mana>=maxMana())return;
+ const wait=potionReadyAt-Date.now();if(wait>0){$('message').textContent='Зелья маны перезаряжаются: ещё '+(wait/1000).toFixed(1).replace('.',',')+' с.';return;}
+ potionReadyAt=Date.now()+POTION_COOLDOWN;
  const amount=maxMana()*potion.percent/100,target=Math.min(1,(mana+amount)/maxMana());
- addManaPotions(type,-1);
+ if(!window.potionSaved?.(type))addManaPotions(type,-1);else renderManaPotions();
  // Зелье тратится сразу, а мана прибавляется, когда первая капля долетает до полосы.
  potionEffect(slotIndex,potion.percent,target,()=>restoreMana(amount));
 }
@@ -3181,7 +3306,9 @@ function potionEffect(slotIndex,percent,target,onLand){
  let landed=false;
  const wave=()=>{
   if(landed)return;landed=true;onLand();
-  track.animate([{filter:'brightness(1)'},{filter:'brightness(1.9)',offset:.3},{filter:'brightness(1)'}],{duration:650,easing:'ease-out'});
+  // Вспышка — светлый слой поверх заливки, а не filter у полосы: filter родителя гасит заливку, пока на ней пульс «Магического усиления».
+  const flash=document.createElement('span');flash.className='mana-flash';track.querySelector('.mana-fill').after(flash);
+  flash.animate([{opacity:0},{opacity:.55,offset:.3},{opacity:0}],{duration:650,easing:'ease-out'}).onfinish=()=>flash.remove();
   const gain=document.createElement('span');gain.className='potion-gain';gain.textContent='+'+percent+'%';gain.style.left=barMid.x+'px';gain.style.top=barMid.y-14+'px';arena.append(gain);
   gain.animate([{transform:'translateY(8px)',opacity:0},{transform:'translateY(-4px)',opacity:1,offset:.3},{transform:'translateY(-20px)',opacity:0}],{duration:1100,fill:'forwards'}).onfinish=()=>gain.remove();
  };
@@ -3199,21 +3326,22 @@ function potionEffect(slotIndex,percent,target,onLand){
 // Центры слотов на картинке круга (assets/potion-wheel.webp), в процентах её размера.
 const POTION_SLOTS_KEY='forest-frontier-potion-slots-v1',POTION_SLOT_POS=[[50,23.8],[71,57.3],[28.8,57.3]];
 let potionSlots=['small','large',null],potionEditing=false,potionPicking=null;
-try{const saved=JSON.parse(localStorage.getItem(POTION_SLOTS_KEY));if(Array.isArray(saved)&&saved.length===3)potionSlots=saved.map(type=>MANA_POTIONS[type]?type:null);}catch{}
+try{const saved=JSON.parse(localStorage.getItem(POTION_SLOTS_KEY));if(Array.isArray(saved)&&saved.length===3){let regen=false;potionSlots=saved.map(type=>{if(!MANA_POTIONS[type])return null;if(MANA_POTIONS[type].regen){if(regen)return null;regen=true;}return type;});}}catch{}
 function savePotionSlots(){try{localStorage.setItem(POTION_SLOTS_KEY,JSON.stringify(potionSlots));}catch{}}
 // Обнуление прогресса забирает зелья и возвращает круг к начальной раскладке; «Восстановить» возвращает их.
 // Обработчик ядра выше уже создал resetBackup — дописываем в него зелья. Возврат ловим в фазе захвата, пока ядро не обнулило resetBackup.
 function setPotionCounts(counts){for(const [type,potion] of Object.entries(MANA_POTIONS)){potion.count=Math.max(0,Math.floor(counts?.[type])||0);try{localStorage.setItem(potion.key,String(potion.count));}catch{}}}
 $('confirmReset').addEventListener('click',()=>{
- if(resetBackup){resetBackup.potions={counts:Object.fromEntries(Object.entries(MANA_POTIONS).map(([type,p])=>[type,p.count])),slots:[...potionSlots]};try{localStorage.setItem(UNDO_KEY,JSON.stringify(resetBackup));}catch{}}
- setPotionCounts({});potionSlots=['small','large',null];savePotionSlots();setPotionEditing(false);
+ if(resetBackup){resetBackup.potions={counts:Object.fromEntries(Object.entries(MANA_POTIONS).map(([type,p])=>[type,p.count])),slots:[...potionSlots],regen:regenPotion};try{localStorage.setItem(UNDO_KEY,JSON.stringify(resetBackup));}catch{}}
+ setPotionCounts({});potionSlots=['small','large',null];savePotionSlots();regenPotion=null;saveRegenPotion();setPotionEditing(false);
 });
 $('undoReset').addEventListener('click',()=>{
  const saved=resetBackup?.potions;if(!saved||Date.now()>resetBackup.expiresAt)return;
- setPotionCounts(saved.counts);potionSlots=saved.slots;savePotionSlots();renderManaPotions();
+ setPotionCounts(saved.counts);potionSlots=saved.slots;savePotionSlots();if(saved.regen&&saved.regen.endsAt>Date.now()){regenPotion=saved.regen;saveRegenPotion();}renderManaPotions();
 },{capture:true});
 function setPotionEditing(on){potionEditing=on;potionPicking=null;renderManaPotions();}
 function choosePotionForSlot(slot,type){
+ if(MANA_POTIONS[type]?.regen&&potionSlots.some((t,i)=>i!==slot&&t!==type&&MANA_POTIONS[t]?.regen))return;
  const other=potionSlots.indexOf(type);if(type&&other>=0&&other!==slot)potionSlots[other]=potionSlots[slot];
  potionSlots[slot]=type;savePotionSlots();potionPicking=null;renderManaPotions();
 }
@@ -3223,12 +3351,20 @@ function renderManaPotions(){
  potionSlots.forEach((type,index)=>{
   const potion=MANA_POTIONS[type],slot=document.createElement('button');slot.type='button';slot.className='potion-slot'+(POTION_SLOT_POS[index][0]<50?' potion-slot-left':'');slot.style.left=POTION_SLOT_POS[index][0]+'%';slot.style.top=POTION_SLOT_POS[index][1]+'%';
   slot.classList.toggle('potion-slot-unset',!potion);slot.classList.toggle('potion-slot-out',!!potion&&potion.count<=0);slot.classList.toggle('potion-slot-picking',potionPicking===index);
-  if(potion){
+  const active=!!potion?.regen&&activeRegenPotion()?.type===type;
+  slot.classList.toggle('potion-slot-regen',!!potion?.regen);slot.classList.toggle('potion-slot-active',active);if(active)slot.classList.remove('potion-slot-out');
+  if(potion?.regen){
+   slot.innerHTML=`<img src="${potion.image}" alt="" style="--potion-size:${potion.size}"><b class="potion-count">${potion.count}</b><small>${active?regenLeftText():'+'+potion.regen+'%'}</small>`;
+   if(active)slot.style.setProperty('--regen-left',((regenPotion.endsAt-Date.now())/REGEN_POTION_MS*360).toFixed(1)+'deg');
+   slot.title=active?potion.name+' · +'+potion.regen+'% к регенерации маны · действует ещё '+regenLeftText()+' — нажми, чтобы отменить эффект':potion.name+' · +'+potion.regen+'% к регенерации маны на 1 ч · в запасе: '+potion.count+(potion.count?'':' — купи в магазине');
+  }else if(potion){
    slot.innerHTML=`<img src="${potion.image}" alt="" style="--potion-size:${potion.size}"><b class="potion-count">${potion.count}</b><small>${potion.percent}%</small>`;
    slot.title=potion.name+' · +'+potion.percent+'% маны · в запасе: '+potion.count+(potion.count?'':' — купи в магазине');
+   const wait=potionReadyAt-Date.now();if(wait>0){const cd=document.createElement('i');cd.className='potion-cd';cd.style.animationDuration=POTION_COOLDOWN+'ms';cd.style.animationDelay=(wait-POTION_COOLDOWN)+'ms';slot.append(cd);}
   }else slot.title='Пустой слот — нажми, чтобы положить зелье';
   slot.setAttribute('aria-label',slot.title);
   slot.addEventListener('click',()=>{
+   if(potionEditing&&active){$('message').textContent='Пока зелье регенерации действует, его ячейку нельзя менять.';return;}
    if(potionEditing||!potion){potionEditing=true;potionPicking=potionPicking===index?null:index;renderManaPotions();return;}
    drinkManaPotion(type,index);
   });
@@ -3239,11 +3375,13 @@ function renderManaPotions(){
  center.addEventListener('click',()=>setPotionEditing(!potionEditing));wheel.append(center);
  if(potionPicking!==null){
   const picker=document.createElement('div');picker.className='potion-picker';picker.setAttribute('role','listbox');picker.setAttribute('aria-label','Выбор зелья для слота '+(potionPicking+1));
-  const owned=Object.entries(MANA_POTIONS).filter(([,potion])=>potion.count>0);
+  // В круге не больше одного зелья регенерации: если оно уже в другом слоте, другие зелья регенерации сюда не кладутся (то же можно перенести).
+  const otherRegen=potionSlots.find((t,i)=>i!==potionPicking&&MANA_POTIONS[t]?.regen);
+  const owned=Object.entries(MANA_POTIONS).filter(([type,potion])=>potion.count>0&&(!potion.regen||!otherRegen||type===otherRegen&&activeRegenPotion()?.type!==type));
   if(!owned.length){const empty=document.createElement('p');empty.textContent='Зелий нет — купи их в магазине.';picker.append(empty);}
   for(const [type,potion] of owned){
    const option=document.createElement('button');option.type='button';option.className='potion-option'+(potionSlots[potionPicking]===type?' active':'');
-   option.innerHTML=`<img src="${potion.image}" alt="" style="--potion-size:${potion.size}"><span><b>${potion.name}</b><small>+${potion.percent}% маны · ${potion.count} шт.</small></span>`;
+   option.innerHTML=`<img src="${potion.image}" alt="" style="--potion-size:${potion.size}"><span><b>${potion.name}</b><small>${potion.regen?'+'+potion.regen+'% к регенерации маны на 1 ч':'+'+potion.percent+'% маны'} · ${potion.count} шт.</small></span>`;
    option.addEventListener('click',()=>choosePotionForSlot(potionPicking,type));picker.append(option);
   }
   if(potionSlots[potionPicking]){const clear=document.createElement('button');clear.type='button';clear.className='potion-option potion-option-clear';clear.textContent='Убрать из слота';clear.addEventListener('click',()=>choosePotionForSlot(potionPicking,null));picker.append(clear);}
@@ -3340,7 +3478,7 @@ let rewardCards=[];
 const rewardAllRevealing=()=>rewardCards.every(card=>card._revealing);
 function updateRewardHint(){
  const many=rewardCards.length>1,done=rewardCards.every(card=>card.classList.contains('reward-revealed'));
- $('rewardHint').textContent=done?(many?'Предметы добавлены в инвентарь':'Предмет добавлен в инвентарь'):(many?'Нажимай на карточки, чтобы раскрыть предметы':'Нажми на карточку, чтобы раскрыть предмет');
+ $('rewardHint').textContent=done?(rewardCards[0]?._rewardItem?.rewardNote?.(many)||(many?'Предметы добавлены в инвентарь':'Предмет добавлен в инвентарь')):(many?'Нажимай на карточки, чтобы раскрыть предметы':'Нажми на карточку, чтобы раскрыть предмет');
  $('closeReward').hidden=!done;$('revealAllRewards').hidden=!many||rewardAllRevealing();
 }
 function makeRewardCard(item,index){
@@ -3356,6 +3494,8 @@ function revealRewardCard(card){
  playCardFlip(card,item.rarity,()=>{
   if(card._rewardItem!==item)return;
   card.replaceChildren();card.classList.add('reward-revealed');
+  // Награда не предмет (самоцветы из сундука с камнями): свой вид лицевой стороны, без таблички уровня и подсказки предмета.
+  if(item.rewardView){card.append(...item.rewardView('card'));card.setAttribute('aria-label',item.name);updateRewardHint();return;}
   const rarity=document.createElement('span');rarity.className='reward-rarity';rarity.textContent=itemRarityLabel(item);const image=document.createElement('img');image.src=item.image;image.alt=item.name;const name=document.createElement('strong');name.textContent=item.name;card.append(rarity,image,name);addLevelPlate(card,item);attachItemTooltip(card,item);card.setAttribute('aria-label',item.name+' · '+itemRarityLabel(item));
   updateRewardHint();
  });
@@ -3364,7 +3504,7 @@ function revealAllRewards(){rewardCards.filter(card=>!card._revealing).forEach((
 function showChestReward(items){
  items=[].concat(items).filter(Boolean);if(!items.length)return;hideItemTooltip(true);
  // Характеристики (и шанс стать первозданным) решаются до показа, чтобы карточка сразу была правильной.
- for(const item of items)if(rollsOnGain(item)&&!item.rolledStats)rollItemStats(item);
+ for(const item of items)if(!item.rewardView&&rollsOnGain(item)&&!item.rolledStats)rollItemStats(item);
  const row=$('rewardRow');row.querySelectorAll('.reward-card:not(#rewardCard)').forEach(card=>card.remove());
  rewardCards=items.map(makeRewardCard);row.append(...rewardCards.slice(1));
  const many=items.length>1;row.classList.toggle('reward-row-multi',many);$('chestRewardDialog').classList.toggle('reward-multi',many);
@@ -3406,7 +3546,9 @@ addEventListener('resize',fitHud);fitHud();
 <script src="js/skills/power-shot-state.js"></script>
 <script src="js/skills/power-shot-fx.js"></script>
 <script src="js/skills/power-shot-audio.js"></script>
-<script src="js/skills/power-shot.js"></script><script src="js/skills/rage.js"></script><script src="js/skills/sniper-shot.js"></script><script src="js/skills/arrow-rain.js"></script><script src="js/skills/hunter-mark.js"></script><script src="js/skills/thief.js"></script><script src="js/skills/fireball.js"></script><script src="js/skills/thornspike.js"></script><script src="js/skills/storm-cloud.js"></script><script src="js/skills/arcane-circle.js"></script><script src="js/skills/ice-block.js"></script><script src="js/skills/magic-boost.js"></script><script src="js/skills/power-talents.js"></script><script src="js/systems/hero-upgrades.js"></script><script src="js/skills/eclipse-sword.js"></script><script src="js/skills/skill-talents.js"></script>
+<script src="js/skills/power-shot.js"></script><script src="js/skills/rage.js"></script><script src="js/skills/sniper-shot.js"></script><script src="js/skills/arrow-rain.js"></script><script src="js/skills/hunter-mark.js"></script><script src="js/skills/thief.js"></script><script src="js/skills/fireball.js"></script><script src="js/skills/thornspike.js"></script><script src="js/skills/storm-cloud.js"></script><script src="js/skills/arcane-circle.js"></script><script src="js/skills/ice-block.js"></script><script src="js/skills/magic-boost.js"></script><script src="js/skills/power-talents.js"></script><script src="js/systems/hero-upgrades.js"></script>
+<script src="js/systems/rebirth.js"></script><script src="js/skills/eclipse-sword.js"></script><script src="js/skills/dawn-saber.js"></script>
+<script src="js/skills/light-cut.js"></script><script src="js/skills/dawn-seraph.js"></script><script src="js/skills/legendary-effects.js"></script><script src="js/skills/skill-talents.js"></script>
 <script src="js/fx/skill-sounds.js"></script>
 <script src="js/fx/talent-burst.js"></script>
 <script src="js/skills/skill-dock.js"></script><script src="js/skills/debuffs.js"></script><script src="js/fx/card-reveal-fx.js"></script>
@@ -3422,6 +3564,8 @@ addEventListener('resize',fitHud);fitHud();
 <script src="js/editors/ui-editor.js"></script>
 <script src="js/editors/shop-editor.js"></script>
 <script src="js/editors/power-strike-editor.js"></script>
+<script src="js/systems/quests.js"></script>
+<script src="js/systems/side-tabs.js"></script>
 <script src="js/systems/admin-panel.js"></script>
 </body>
 </html>

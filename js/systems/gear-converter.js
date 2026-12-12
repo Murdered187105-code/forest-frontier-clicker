@@ -17,7 +17,8 @@ style.textContent=`
 .conv-pair{display:flex;align-items:center;justify-content:center;gap:10px}
 .conv-slot{position:relative;display:grid;place-items:center;flex:none;width:104px;height:140px;border-radius:12px;border:1px dashed #7fe6c244;color:#6f9488;font-size:12px;text-align:center;line-height:1.35;padding:6px}
 .conv-slot.result{border-color:#a77bff66;background:radial-gradient(ellipse at 50% 100%,#3a236e55,#0000 70%)}
-.conv-slot .inventory-cell{width:100%;height:100%}
+.conv-slot:has(>.inventory-cell){padding:0;border-color:transparent}
+.conv-slot>.inventory-cell{width:100%;height:100%;margin:0;border-radius:12px}
 .conv-slot .conv-unknown{font-size:22px;letter-spacing:2px;color:#a77bff;text-shadow:0 0 8px #a77bff}
 .conv-slot small{display:block;margin-top:6px;font-size:11px;color:#8fb8aa}
 .conv-arrow{font-size:22px;color:#a77bff;text-shadow:0 0 10px #a77bff88}
@@ -226,18 +227,23 @@ function render(){renderStage();renderGrid();}
 dialog.querySelector('.conv-modes').addEventListener('click',event=>{const tab=event.target.closest('.conv-mode');if(!tab||busy||tab.dataset.mode===mode)return;mode=tab.dataset.mode;picked=null;lastResult=null;selParts.clear();sharpKey=null;$('convStatus').textContent='';hideItemTooltip(true);render();});
 // ── Бонусы звёзд ──
 // Предмет с N звёздами получает бонусы всех звёзд от 1-й до N-й; значения выпадают при конвертации и хранятся в item.starBonus.
-//  1★ урон предмета +5–25% (при 5★ — +25–100%); 2★ остальные характеристики — свой бросок в том же диапазоне;
-//  3★ эффективность одного случайного навыка +25–100% (при 5★ — +50–200%); 4★ эффективность навыков одного типа +25–100% (при 5★ — +50–200%);
+//  1★ урон предмета +10–20% (при 5★ — +20–50%) или эффективность самоцветов в этом предмете +5–25% (при 5★ — +25–100%),
+//     если у предмета есть гнёзда; 2★ одна случайная вторичная характеристика предмета +5–25% (при 5★ — +25–100%);
+//  3★ эффективность одного случайного навыка +25–50% (при 5★ — +50–100%); 4★ эффективность навыков одного типа +10–25% (при 5★ — +20–50%);
 //  5★ один уникальный эффект из UNIQUES. Диапазон растёт равномерно от своей первой звезды до 5★.
 // Всё действует только в подземелье (предмет для подземелий надет только там); бонусы с разных предметов складываются.
 const SKILL_NAMES=['Скоростная атака','Мощный удар','Меткий выстрел','Точный разрез','Вихрь','Фантомный клинок','Теневой обстрел','Неистовая ярость','Снайперский выстрел','Град стрел','Метка охотника','Искусный вор','Огненный шар','Острошип','Грозовое облако','Круг арканы','Ледяная глыба','Магическое усиление'];// порядок — индекс навыка (skillPower)
-const SKILL_TYPES=['melee','melee','ranged','melee','melee','melee','ranged','magic','ranged','ranged','magic','magic','magic','magic','magic','magic','magic','magic'];// магия — усиливающие навыки и заклинания (Огненный шар, Острошип, Грозовое облако, Круг арканы, Ледяная глыба, Магическое усиление)
+const SKILL_TYPES=['melee','melee','ranged','melee','melee','melee','ranged','melee','ranged','ranged','ranged','ranged','magic','magic','magic','magic','magic','magic'];// тип навыка — как категория в древе талантов
+// Навыки, которые выпадают 3-й звездой. «Искусного вора» (11) среди них нет: он увеличивает золото, а в подземелье его не дают.
+const STAR_SKILLS=SKILL_NAMES.map((_,i)=>i).filter(i=>i!==11);
 const TYPE_NAMES={melee:'ближнего боя',ranged:'дальнего боя',magic:'магии'};
 const DAMAGE_KEYS=['damage','damageBonus','damagePercent'],OTHER_KEYS=['critChance','critDamage','attackSpeed','maxMana','manaRegen','goldBonus'];
-const STAR_RANGES={damage:{from:1,low:[5,25],high:[25,100]},stats:{from:1,low:[5,25],high:[25,100]},skill:{from:3,low:[25,100],high:[50,200]},type:{from:4,low:[25,100],high:[50,200]}};
-// Бонусы навыков раньше были больше (до +500%). BONUS_VERSION помечает бонусы с нынешними диапазонами; значения без метки
+const STAR_RANGES={damage:{from:1,low:[10,20],high:[20,50]},gems:{from:1,low:[5,25],high:[25,100]},stats:{from:1,low:[5,25],high:[25,100]},skill:{from:3,low:[25,50],high:[50,100]},type:{from:4,low:[10,25],high:[20,50]}};
+// Диапазоны раньше были другими. BONUS_VERSION помечает бонусы с нынешними; значения прежних версий
 // переносятся один раз (migrateBonus): та же доля шкалы, но в новых границах.
-const BONUS_VERSION=2,OLD_SKILL_RANGES={skill:{from:3,low:[50,250],high:[100,500]},type:{from:4,low:[50,250],high:[100,500]}};
+const BONUS_VERSION=3,OLD_RANGES={
+ 1:{damage:{from:1,low:[5,25],high:[25,100]},skill:{from:3,low:[50,250],high:[100,500]},type:{from:4,low:[50,250],high:[100,500]}},// без метки версии
+ 2:{damage:{from:1,low:[5,25],high:[25,100]},skill:{from:3,low:[25,100],high:[50,200]},type:{from:4,low:[25,100],high:[50,200]}}};
 const UNIQUES={armor:{range:[5,25],digits:0},hpCut:{range:[.1,.5],digits:2},freeMana:{range:[2.5,5],digits:1},sockets:{range:[1,2],digits:0}};
 const rangeAt=(r,stars)=>{const t=Math.max(0,Math.min(1,(stars-r.from)/(DUNGEON_STAR_MAX-r.from)));return [r.low[0]+(r.high[0]-r.low[0])*t,r.low[1]+(r.high[1]-r.low[1])*t];};
 function starRange(kind,stars){return rangeAt(STAR_RANGES[kind],stars);}
@@ -247,20 +253,32 @@ const whole=([lo,hi])=>[Math.round(lo),Math.round(hi)];// значения 1–4
 const hasPart=(bonus,key)=>key==='damage'||bonus[key]!=null;
 const partValue=(bonus,key)=>key==='damage'||key==='stats'?bonus[key]:key==='unique'?bonus.unique.value:bonus[key].pct;
 function setPartValue(bonus,key,value){if(key==='damage'||key==='stats')bonus[key]=value;else if(key==='unique')bonus.unique.value=value;else bonus[key].pct=value;}
+// 1-я звезда — урон предмета или (damageKind:'gems') эффективность самоцветов в нём; значение в обоих случаях лежит в bonus.damage.
+const rangeKind=(bonus,key)=>key==='damage'&&bonus.damageKind==='gems'?'gems':key;
 // Границы значения бонуса у этого предмета: по числу звёзд, у уникального эффекта — свои.
-function partRange(bonus,key){return key==='unique'?UNIQUES[bonus.unique.id].range:whole(starRange(key,bonus.stars));}
+function partRange(bonus,key){return key==='unique'?UNIQUES[bonus.unique.id].range:whole(starRange(rangeKind(bonus,key),bonus.stars));}
+// Характеристики, из которых выбирает 2-я звезда: вторичные, что есть на предмете (золото за убийство в подземелье не действует и не выпадает);
+// если вторичных нет — урон предмета.
+const onItem=(item,keys)=>keys.filter(key=>item[key]>0);
+function starStatKeys(item){const other=onItem(item,OTHER_KEYS.filter(key=>key!=='goldBonus'));if(other.length)return other;const damage=onItem(item,DAMAGE_KEYS);return damage.length?damage:['damagePercent'];}
+// Гнёзда предмета, только что созданного и ещё не прошедшего persistLoot, выпадают здесь.
+function hasSockets(item){if(!Array.isArray(item.sockets)&&window.gems?.rollSockets)item.sockets=window.gems.rollSockets(item);return !!item.sockets?.length;}
 // Гнёзда от уникального эффекта снимаются с конца; камни из них возвращаются в запас.
 function dropExtraSockets(item){
  const extra=Number.isInteger(item.extraSockets)?item.extraSockets:0;if(extra<=0)return;
  const sockets=Array.isArray(item.sockets)?item.sockets:[];for(const gem of sockets.splice(Math.max(0,sockets.length-extra)))if(gem)window.gems?.addStock?.(gem);
  delete item.extraSockets;
 }
-// Бросок одного бонуса (значение, а у 3–5-й звёзд — ещё и какой навык, тип или эффект).
+// Бросок одного бонуса: значение и то, к чему он относится (урон или самоцветы, характеристика, навык, тип, эффект).
 function rollPart(item,bonus,key){
  const stars=bonus.stars;
- if(key==='damage'||key==='stats')bonus[key]=rollIn(starRange(key,stars));
- else if(key==='skill')bonus.skill={index:Math.floor(Math.random()*SKILL_NAMES.length),pct:rollIn(starRange('skill',stars))};
- else if(key==='type')bonus.type={kind:pickOne(Object.keys(TYPE_NAMES)),pct:rollIn(starRange('type',stars))};
+ if(key==='damage'){
+  if(hasSockets(item)&&(!onItem(item,DAMAGE_KEYS).length||Math.random()<.5))bonus.damageKind='gems';else delete bonus.damageKind;
+  bonus.damage=rollIn(whole(starRange(rangeKind(bonus,key),stars)));
+ }
+ else if(key==='stats'){bonus.statKey=pickOne(starStatKeys(item));bonus.stats=rollIn(whole(starRange('stats',stars)));}
+ else if(key==='skill')bonus.skill={index:pickOne(STAR_SKILLS),pct:rollIn(whole(starRange('skill',stars)))};
+ else if(key==='type')bonus.type={kind:pickOne(Object.keys(TYPE_NAMES)),pct:rollIn(whole(starRange('type',stars)))};
  else if(key==='unique'){
   dropExtraSockets(item);
   const id=pickOne(Object.keys(UNIQUES)),u=UNIQUES[id];bonus.unique={id,value:id==='sockets'?u.range[0]+Math.floor(Math.random()*(u.range[1]-u.range[0]+1)):rollIn(u.range,u.digits)};
@@ -278,24 +296,32 @@ function rollStarBonus(item){
 function bonusOf(item){
  if(!isDungeonItem(item))return null;const b=item.starBonus;
  if(!(b&&typeof b==='object'&&b.stars===dungeonStars(item)&&Number.isFinite(b.damage)))return rollStarBonus(item);
- if(b.v!==BONUS_VERSION)migrateBonus(b);
+ if(b.v!==BONUS_VERSION)migrateBonus(b,item);
+ // Предмет мог измениться (кузница, колесо): если характеристики больше нет, бонус переходит на первую подходящую.
+ if(b.stats!=null&&!(item[b.statKey]>0))b.statKey=starStatKeys(item)[0];
  return b;
 }
-function migrateBonus(b){
- for(const key of ['skill','type']){
-  const part=b[key];if(!part||!Number.isFinite(part.pct))continue;
-  const [oldLo,oldHi]=whole(rangeAt(OLD_SKILL_RANGES[key],b.stars)),[lo,hi]=whole(starRange(key,b.stars)),share=Math.max(0,Math.min(1,(part.pct-oldLo)/(oldHi-oldLo))),value=lo+share*(hi-lo);
-  part.pct=Number.isInteger(part.pct)?Math.round(value):Number(value.toFixed(2));// заточенные значения остаются дробными
+function migrateBonus(b,item){
+ const old=OLD_RANGES[b.v]||OLD_RANGES[1];
+ for(const key of ['damage','skill','type']){
+  if(!hasPart(b,key))continue;const was=partValue(b,key);if(!Number.isFinite(was))continue;
+  const [oldLo,oldHi]=whole(rangeAt(old[key],b.stars)),[lo,hi]=whole(starRange(key,b.stars)),share=Math.max(0,Math.min(1,(was-oldLo)/(oldHi-oldLo))),value=lo+share*(hi-lo);
+  setPartValue(b,key,Number.isInteger(was)?Math.round(value):Number(value.toFixed(2)));// заточенные значения остаются дробными
  }
+ // 2-я звезда раньше усиливала все вторичные характеристики: теперь одну случайную из них, значение прежнее.
+ if(b.stats!=null&&!b.statKey)b.statKey=pickOne(starStatKeys(item));
  b.v=BONUS_VERSION;
 }
 // 1-я и 2-я звёзды: увеличенная копия характеристик предмета (flat — характеристики 1-го уровня).
 function boost(flat,item){
  const b=bonusOf(item);if(!b)return flat;const result={...flat};
- for(const key of DAMAGE_KEYS)if(Number.isFinite(result[key]))result[key]=Number((result[key]*(1+b.damage/100)).toFixed(2));
- if(b.stats)for(const key of OTHER_KEYS)if(Number.isFinite(result[key]))result[key]=Number((result[key]*(1+b.stats/100)).toFixed(2));
+ // 1-я звезда (если не самоцветы) и 2-я могут попасть в одну характеристику — проценты складываются.
+ const pct={};if(b.damageKind!=='gems')for(const key of DAMAGE_KEYS)pct[key]=b.damage;if(b.stats!=null)pct[b.statKey]=(pct[b.statKey]||0)+b.stats;
+ for(const [key,p] of Object.entries(pct))if(Number.isFinite(result[key]))result[key]=Number((result[key]*(1+p/100)).toFixed(2));
  return result;
 }
+// Множитель самоцветов в предмете: 1-я звезда «Эффективность самоцветов» (зовёт gems.js).
+function gemFactor(item){const b=item&&bonusOf(item);return b?.damageKind==='gems'?1+b.damage/100:1;}
 // Суммы по надетым предметам. Вне подземелья надет основной набор, в нём предметов для подземелий нет — суммы равны нулю.
 const wornBonuses=()=>wornItems().map(bonusOf).filter(Boolean),uniqueSum=id=>wornBonuses().reduce((sum,b)=>sum+(b.unique?.id===id?b.unique.value:0),0);
 function skillFactor(i){let pct=0;for(const b of wornBonuses()){if(b.skill?.index===i)pct+=b.skill.pct;if(b.type&&SKILL_TYPES[i]===b.type.kind)pct+=b.type.pct;}return 1+pct/100;}
@@ -304,8 +330,8 @@ const num=value=>Number(value).toLocaleString('ru-RU',{maximumFractionDigits:3})
 function bonusLines(item){
  const b=bonusOf(item);if(!b)return [];
  const line=(key,star,text,sign='+',suffix='%')=>{const value=partValue(b,key),[lo,hi]=partRange(b,key),format=v=>sign+num(v)+suffix;return {key,star,text,raw:value,lo,hi,format,value:format(value),low:format(lo),high:format(hi),share:hi>lo?Math.max(0,Math.min(1,(value-lo)/(hi-lo))):1};};
- const lines=[line('damage',1,'Урон предмета')];
- if(b.stats!=null)lines.push(line('stats',2,'Остальные характеристики'));
+ const lines=[line('damage',1,b.damageKind==='gems'?'Эффективность самоцветов':'Урон предмета')];
+ if(b.stats!=null)lines.push(line('stats',2,'Характеристика «'+(ITEM_STAT_SPECS.find(s=>s[0]===b.statKey)?.[1]||b.statKey)+'»'));
  if(b.skill)lines.push(line('skill',3,'Навык «'+SKILL_NAMES[b.skill.index]+'»'));
  if(b.type)lines.push(line('type',4,'Навыки '+TYPE_NAMES[b.type.kind]));
  if(b.unique){const id=b.unique.id;lines.push({unique:true,...(id==='armor'?line('unique',5,'Урон по броне'):id==='hpCut'?line('unique',5,'Базовый удар снимает от текущего здоровья врага',''):id==='freeMana'?line('unique',5,'Шанс не потратить ману на навык',''):line('unique',5,'Гнёзда для самоцветов','+',''))});}
@@ -359,7 +385,7 @@ function sharpen(item,key){
  const success=Math.random()*100<info.chance;if(success){setPartValue(bonusOf(item),key,info.next);persistLoot();}
  return {...info,success};
 }
-window.starBonuses={of:bonusOf,boost,lines:bonusLines,view:bonusView,reroll,rerollPrice,sharpen,sharpenInfo,REROLL_COST,SHARPEN_COST,skill:skillFactor,armor:()=>uniqueSum('armor'),hpCut:()=>uniqueSum('hpCut'),freeCast:()=>{const chance=uniqueSum('freeMana');return chance>0&&Math.random()*100<chance;},SKILL_NAMES,SKILL_TYPES,STAR_RANGES,UNIQUES};
+window.starBonuses={of:bonusOf,boost,gems:gemFactor,lines:bonusLines,view:bonusView,reroll,rerollPrice,sharpen,sharpenInfo,REROLL_COST,SHARPEN_COST,skill:skillFactor,armor:()=>uniqueSum('armor'),hpCut:()=>uniqueSum('hpCut'),freeCast:()=>{const chance=uniqueSum('freeMana');return chance>0&&Math.random()*100<chance;},SKILL_NAMES,SKILL_TYPES,STAR_SKILLS,STAR_RANGES,UNIQUES};
 // Предметы, конвертированные до появления бонусов, получают их один раз при загрузке; бонусы прежних диапазонов тогда же пересчитываются.
 {let changed=false;for(const item of [...inventoryItems,...allWornItems()])if(isDungeonItem(item)&&(!item.starBonus||item.starBonus.v!==BONUS_VERSION)){bonusOf(item);changed=true;}if(changed)persistLoot();}
 

@@ -23,7 +23,16 @@ try{const saved=JSON.parse(localStorage.getItem(KEY));unlocked=saved?.unlocked==
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({unlocked,level}));}catch{}};
 const num=x=>String(Math.round(x*100)/100).replace('.',',');
 // Маны в секунду при выбранном проценте и прибавка к урону навыков (1 = +100%).
-const rate=()=>maxMana()*level/100,bonus=()=>BONUS*rate()*(window.skillPower?.(INDEX)??1);
+const T=key=>window.skillTalents?.rank(key)||0;// таланты навыка — skill-talents.js
+const rate=()=>maxMana()*level/100,burnRate=()=>rate()*(1-T('boost_save')*.03);
+const bonus=()=>BONUS*rate()*(1+T('boost_power')*.1)*(window.skillPower?.(INDEX)??1)*talentState();
+// Таланты, которые зависят от боя: запас маны, время работы, босс и раненый враг.
+function talentState(){
+ const S=window.skillTalents,share=maxMana()>0?mana/maxMana():0;let k=1;
+ if(share>.5)k*=1+T('boost_full')*.03;if(share<.3)k*=1+T('boost_low')*.04;
+ if(on)k*=1+Math.min(30,heat)*T('boost_heat')*.002;
+ return S?k*S.boss('boost_boss',.2)*S.low('boost_exec',.2):k;
+}
 
 const style=document.createElement('style');
 style.textContent=`
@@ -63,12 +72,12 @@ const quietFx=()=>!settings.animations||matchMedia('(prefers-reduced-motion: red
 const rgb=h=>{const n=parseInt(h.slice(1),16);return `${n>>16&255},${n>>8&255},${n&255}`;};
 function glow(x,y,r,color,a){if(r<=0||a<=0)return;const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${color},${Math.min(1,a)})`);g.addColorStop(1,`rgba(${color},0)`);ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();ctx.restore();}
 
-let on=false,running=false,last=0,time=0,tickTimer=0,saveTimer=0,manaUiTimer=0,acc={};
+let on=false,heat=0,emberUntil=0,seenSerial=0,running=false,last=0,time=0,tickTimer=0,saveTimer=0,manaUiTimer=0,acc={};
 const parts=[];
 const paused=()=>arena.classList.contains('dungeon-calm');
 // Множитель урона навыков для ядра. Цепочка сохраняется, если множитель задаёт кто-то ещё.
 const previousBoost=window.skillDamageBoost;
-window.skillDamageBoost=()=>(previousBoost?.()??1)*(on&&!paused()?1+bonus():1);
+window.skillDamageBoost=()=>(previousBoost?.()??1)*(paused()?1:on?1+bonus():Date.now()<emberUntil&&T('boost_ember')?1+bonus()*.5:1);// «Остаточный жар» — половина усиления ещё 5 с
 
 function paintBar(){
  const p=PALETTE[level-1];
@@ -77,7 +86,7 @@ function paintBar(){
 }
 function setOn(value,noCooldown=false){
  if(on===value)return;on=value;burn.setOn(on,noCooldown);button.setAttribute('aria-pressed',on);
- paintBar();acc={};
+ paintBar();acc={};heat=0;seenSerial=enemySerial;emberUntil=on||noCooldown?0:Date.now()+5000;
  if(on){tickTimer=0;start();}else saveProgress();
  updateUI();
 }
@@ -94,10 +103,11 @@ function updateUI(){
  button.classList.toggle('mana-insufficient',unlocked&&!on&&mana<MIN_MANA);
  button.disabled=!unlocked;
  costLabel.textContent=level+'%/с';costLabel.setAttribute('aria-label','Стоимость: '+level+'% маны в секунду');
- button.title=unlocked?NAME+' · сжигает '+level+'% маны в секунду ('+num(rate())+' ед.) · урон навыков +'+Math.round(bonus()*100)+'% · '+(on?'выключить':'включить'):'';
+ button.title=unlocked?NAME+' · сжигает '+level+'% маны в секунду ('+num(burnRate())+' ед.) · урон навыков +'+Math.round(bonus()*100)+'% · '+(on?'выключить':'включить'):'';
  button.setAttribute('aria-label',NAME+(on?' — включено':''));
  setSkillHidden(button,!unlocked,SLOT);
  section.classList.toggle('skill-open',unlocked);
+ const levelBox=$('talentTreeDialog').open&&$('talentTreeDialog').querySelector('.magic-boost-level');if(levelBox)fillLevel(levelBox);
  updateTreePoints();
 }
 
@@ -107,7 +117,8 @@ function burnMana(dt){
  // Навык вынесли из слота: кнопки выключения больше нет, поэтому он выключается сам.
  if(!button.closest('.skill-bar')){setOn(false);return;}
  if(paused())return;
- const r=rate();tickTimer+=dt;saveTimer+=dt;manaUiTimer+=dt;
+ const r=burnRate();heat+=dt;tickTimer+=dt;saveTimer+=dt;manaUiTimer+=dt;
+ if(enemySerial!==seenSerial){const kills=enemySerial-seenSerial;seenSerial=enemySerial;if(kills>0&&kills<50&&T('boost_kill'))window.skillTalents.mana(kills*T('boost_kill')*.3);}
  regenerateMana();mana=Math.max(0,Number((mana-r*dt).toFixed(6)));
  if(manaUiTimer>=.1){manaUiTimer=0;renderMana();}
  if(tickTimer>=1){tickTimer-=1;burn.tick(num(r));}
@@ -158,7 +169,7 @@ function showInfo(anchor){
  const title=document.createElement('h3');title.textContent=NAME;
  const text=document.createElement('p');text.textContent='Переключаемый навык: пока он включён, каждую секунду сгорает выбранная доля маны — от '+LEVELS[0]+' до '+LEVELS[LEVELS.length-1]+'% её максимума. За каждую единицу маны, сгорающую в секунду, урон навыков растёт на '+Math.round(BONUS*100)+'%. Процент выбирается в этом окне, под значком навыка. Шкала маны при этом горит своим цветом для каждого процента. Когда мана кончается, навык выключается.';
  const state=document.createElement('p');state.className='skill-info-state';state.textContent=unlocked?'Навык открыт · '+(window.skillDockHint?.('magicBoost')||'перетащи на панель'):skillUnlockHint(INDEX);
- itemTooltip.append(title,tooltipRow('💧','Мана',level+'% в секунду ('+num(rate())+' ед.)'),tooltipRow('⚔','Урон навыков','+'+Math.round(bonus()*100)+'%'),tooltipRow('⏱','Перезарядка','5 с после выключения'),text,state);
+ itemTooltip.append(title,tooltipRow('💧','Мана',level+'% в секунду ('+num(burnRate())+' ед.)'),tooltipRow('⚔','Урон навыков','+'+Math.round(bonus()*100)+'%'),tooltipRow('⏱','Перезарядка','5 с после выключения'),text,state);
  itemTooltip.hidden=false;if(itemTooltip.showPopover&&!itemTooltip.matches(':popover-open'))itemTooltip.showPopover();placeItemTooltip(anchor);
 }
 skillUnlockers[INDEX]=()=>unlock();
@@ -186,7 +197,7 @@ function setLevel(value){
 }
 function fillLevel(box){
  box.querySelectorAll('button').forEach(b=>{const n=Number(b.dataset.level),on=n===level;b.setAttribute('aria-pressed',String(on));b.style.borderColor=on?PALETTE[n-1].fx:'';b.style.color=on?PALETTE[n-1].fx:'';});
- box.querySelector('small').textContent='Сгорает '+num(rate())+' маны в секунду, урон навыков +'+Math.round(bonus()*100)+'%.';
+ box.querySelector('small').textContent='Сгорает '+num(burnRate())+' маны в секунду, урон навыков +'+Math.round(bonus()*100)+'%.';
 }
 function renderLevel(){
  let box=$('talentTreeDialog').querySelector('.magic-boost-level');
